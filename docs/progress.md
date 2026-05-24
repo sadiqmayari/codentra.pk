@@ -141,4 +141,6 @@ No JS changes — existing motion.js scenes (`magneticCta`, `scrollProgress`) au
 - `[d2005ce]` R0 + R1 — vendor self-host, motion.js + aurora + cursor + lenis, hero magnetic CTAs + counter stats + scroll-progress bar
 - `[aa1cbaa]` R2 — Aurora home sections: marquee, bento services, pin-scroll process, tech grid, case studies (placeholder), testimonials bento, FAQ, mega-CTA
 - `[ffa2063]` R3 — Aurora inner pages: page-hero upgrade, services/about polish, blog bento grid, blog single long-read, contact sticky aside + form polish, animated 404, thanks pulse, legal layout
+- `[bf25470]` R3.1 fix — flicker triage: Lenis single-driver, removed heroEnhance, quickTo+rAF on magnetic/tilt
+- `[96cb524]` R4 — hero showpiece (per-letter slide-up reveal + outline-stroke drifting banner backdrop, per-letter hover glow) + components.md library catalog
 
