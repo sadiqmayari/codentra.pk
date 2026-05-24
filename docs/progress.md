@@ -87,6 +87,44 @@ No JS changes — existing motion.js scenes (`magneticCta`, `scrollProgress`) au
 
 ---
 
+## R5 — Hero showpiece + cards + mobile motion ✅
+
+User feedback after R3 deploy: badge superfluous, tagline not futuristic enough, banner too simple, cards not on-brand for a tech agency, mobile felt static. This phase addresses all five.
+
+- ✅ **Removed "Available for Q3 2026" badge** from hero.
+- ✅ **Futuristic tagline:**
+  - Neon teal text-shadow + drop-shadow halo on the title.
+  - New per-character **scramble pass** (`heroTaglineScramble` scene): each letter cycles through random glyphs (`!<>/\\$#@%01_~^*`) for ~350 ms then locks back to the real char. Fires *once* at +2.4s (after the CSS slide-up completes) so it can't fight reveal.
+  - **Terminal-style blinking cursor** at the end of the tagline (gold, 1s steps blink).
+  - **Status meta line** below: `<system.online/>` in mono with a pulsing teal dot.
+  - Accent dot separator (`·`) gets an idle `text-shadow` pulse after reveal completes.
+- ✅ **Technical 3D-movie banner** — replaces the simple outline-stroke text strip. New partial `views/partials/hero-tech-bg.php` composes:
+  - **Line/area chart** (top-left) — revenue uptrend, stroke-dash draw loop, area fades in, end-dot pulse
+  - **Bar chart** (top-right) — 10 bars growing on staggered delays, mixed teal + gold
+  - **Donut gauge** (bottom-left) — stroke-dashoffset fills/unfills on a 6s loop
+  - **Network graph** (bottom-right) — 6 edges with travelling stroke-dash "data packets", central node breathes
+  - **4 floating tech icons** (store, cart, code, gear) — gear spins, all float on 9s loops
+  - **HUD corner frames** — 4 small angle brackets at viewport corners
+  - All widgets have `perspective: 1200px` + `rotateX/Y` for the 3D-movie tilt
+  - Radial mask centers the visual energy behind the title
+  - Mobile gracefully drops donut + network + gear; keeps line + bars + 3 icons
+- ✅ **Bento cards on-brand (tech widget feel):**
+  - **Rotating conic-gradient border** on hover (uses `@property --angle` for smooth rotation; Firefox fallback included)
+  - **Blueprint grid overlay** (subtle 28px tech grid)
+  - **Scan-line sweep** that fires once on hover
+  - **Icon ring pulse** — idle expanding ring around the icon
+  - **Per-card tag** in mono ("WEB · LCP < 1s" etc.)
+  - **Per-card stat number** (gradient-clipped text) + label + animated sparkline SVG
+  - Mobile: stat stays inline, spark hides for breathing room
+- ✅ **Mobile motion enabled** — three changes:
+  - `heroStatParallax` no longer mobile-gated (subtle `-10px` translate vs `-20px` on desktop)
+  - New `processVerticalReveal` scene — process steps slide in from alternating sides on mobile scroll (replaces the desktop pin-scroll)
+  - New `mobileCardTap` scene — touch devices get a brief tilt + scale on touchstart/touchend, parity with desktop hover
+
+All new animations gated by `prefers-reduced-motion`. CSS-first paint preserved (LCP-safe — tagline text in DOM from first paint, scramble happens post-reveal).
+
+---
+
 ## R4 — Component library + hero showpiece ✅
 
 - ✅ **Hero showpiece — letter-by-letter reveal.** Each char wrapped in `<span class="hero__char" style="--i:N">`, with stagger via CSS `animation-delay: calc(.18s + var(--i) * 55ms)`. Total reveal ~2.1s for the last letter. Pure-CSS keyframe (no JS, no FOUC) — rules live in `critical-css.php` so they apply before paint. Accessibility preserved via `.visually-hidden` sibling reading the full phrase to screen readers. The dot separators get the accent colour and a slight scale-up during the slide.

@@ -137,14 +137,14 @@
       //  GSAP layer was running ~1.5s later and forcibly re-animating the
       //  already-settled hero, causing visible drop-and-rebound flicker.)
       heroStatParallax: function () {
-        if (mobile) return;
+        // R5: now enabled on mobile too (subtle, scroll-only, no LCP impact).
         var hero  = document.querySelector('.hero');
         if (!hero) return;
         var stats = hero.querySelectorAll('.hero__stat');
         if (!stats.length) return;
 
         gsap.to(stats, {
-          y: -20,
+          y: mobile ? -10 : -20,
           ease: 'none',
           scrollTrigger: {
             trigger: hero,
@@ -152,6 +152,90 @@
             end: 'bottom top',
             scrub: 0.4,
           },
+        });
+      },
+
+      // R5 — Tagline scramble. Each letter cycles through random glyphs for
+      // ~350ms then locks back to its real character. Runs ONCE, after the
+      // CSS slide-up reveal completes (delay ≈ 2.4s). LCP-safe because the
+      // real text is in the DOM from first paint.
+      heroTaglineScramble: function () {
+        var root = document.querySelector('[data-scramble]');
+        if (!root) return;
+        var chars = root.querySelectorAll('.hero__char[data-char]');
+        if (!chars.length) return;
+        var glyphs = '!<>/\\$#@%01_~^*?{}[]ABCXYZ';
+
+        chars.forEach(function (el, idx) {
+          var final = el.dataset.char;
+          // Stagger start so the scramble wave passes through the title
+          // after the slide-up is mostly done.
+          var startAt = 2400 + idx * 45;
+          setTimeout(function () {
+            el.classList.add('is-scrambling');
+            var ticks = 0;
+            var maxTicks = 9;
+            var id = setInterval(function () {
+              if (ticks >= maxTicks) {
+                clearInterval(id);
+                el.textContent = final;
+                el.classList.remove('is-scrambling');
+                return;
+              }
+              el.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+              ticks++;
+            }, 38);
+          }, startAt);
+        });
+      },
+
+      // R5 — Mobile process scroll-reveal. The desktop horizontal pin scene
+      // (`processHorizontal`) is desktop-only; on mobile each step slides in
+      // from alternating sides as you scroll past it.
+      processVerticalReveal: function () {
+        if (!mobile) return;
+        var steps = document.querySelectorAll('.ar-process__step');
+        if (!steps.length) return;
+        steps.forEach(function (step, i) {
+          gsap.from(step, {
+            x: i % 2 === 0 ? -36 : 36,
+            opacity: 0,
+            duration: 0.65,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: step,
+              start: 'top 88%',
+              once: true,
+            },
+          });
+        });
+      },
+
+      // R5 — Touch-friendly card tap interaction. On touch devices (where
+      // bentoTilt is disabled), tapping a card briefly tilts + flashes it
+      // so the user gets tactile feedback parity with desktop hover.
+      mobileCardTap: function () {
+        if (!touch) return;
+        var cards = document.querySelectorAll('[data-tilt]');
+        if (!cards.length) return;
+        cards.forEach(function (card) {
+          card.addEventListener('touchstart', function () {
+            gsap.to(card, {
+              scale: 0.98,
+              rotateX: -2,
+              rotateY: 3,
+              transformPerspective: 800,
+              duration: 0.2,
+              ease: 'power2.out',
+            });
+          }, { passive: true });
+          card.addEventListener('touchend', function () {
+            gsap.to(card, {
+              scale: 1, rotateX: 0, rotateY: 0,
+              duration: 0.45,
+              ease: 'power3.out',
+            });
+          });
         });
       },
 

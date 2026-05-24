@@ -86,17 +86,11 @@ $faq = [
   <canvas id="hero-canvas" class="hero__canvas" aria-hidden="true"></canvas>
   <canvas class="ar-aurora" aria-hidden="true"></canvas>
 
-  <!-- Drifting outline-stroke banner. Repeats 4× so the loop seam is offscreen.
-       Alternating accent/gold strokes break monotony without competing with
-       the foreground title. -->
-  <div class="hero__banner" aria-hidden="true">
-    <div class="hero__banner-strip">
-      <span>Code</span><span class="accent">·</span><span>Automate</span><span class="accent">·</span><span>Scale</span><span class="gold">·</span>
-      <span>Code</span><span class="accent">·</span><span>Automate</span><span class="accent">·</span><span>Scale</span><span class="gold">·</span>
-      <span>Code</span><span class="accent">·</span><span>Automate</span><span class="accent">·</span><span>Scale</span><span class="gold">·</span>
-      <span>Code</span><span class="accent">·</span><span>Automate</span><span class="accent">·</span><span>Scale</span><span class="gold">·</span>
-    </div>
-  </div>
+  <!-- Technical 3D-movie banner: data-viz SVG layer (bar/line/donut/network
+       charts + floating store + cart + code icons). Pure SVG + CSS keyframes,
+       no JS. Paused offscreen via .hero__tech-bg.is-paused (motion.js sets it
+       through marqueePauseOffscreen — selector reused).                       -->
+  <?php require VIEW_PATH . '/partials/hero-tech-bg.php'; ?>
 
   <div class="hero__grid" aria-hidden="true"></div>
   <div class="hero__blob hero__blob--1" aria-hidden="true"></div>
@@ -104,11 +98,6 @@ $faq = [
   <div class="hero__overlay" aria-hidden="true"></div>
 
   <div class="container hero__inner">
-
-    <span class="hero__badge" data-reveal>
-      <span class="hero__badge-dot" aria-hidden="true"></span>
-      Available for Q3 2026 projects
-    </span>
 
     <?php
       // Per-letter reveal. Each char gets a CSS `--i` index so the inline
@@ -118,7 +107,7 @@ $faq = [
       $heroWords = ['Code', 'Automate', 'Scale'];
       $i = 0;
     ?>
-    <h1 id="hero-title" class="hero__title hero__title--letters">
+    <h1 id="hero-title" class="hero__title hero__title--letters" data-scramble>
       <span class="visually-hidden">Code · Automate · Scale</span>
       <?php foreach ($heroWords as $wIdx => $word): ?>
         <span class="hero__word" aria-hidden="true">
@@ -127,13 +116,19 @@ $faq = [
             for ($c = 0; $c < $len; $c++):
               $ch = mb_substr($word, $c, 1);
               $i++;
-          ?><span class="hero__char" style="--i:<?= $i ?>"><?= htmlspecialchars($ch) ?></span><?php endfor; ?>
+          ?><span class="hero__char" data-char="<?= htmlspecialchars($ch) ?>" style="--i:<?= $i ?>"><?= htmlspecialchars($ch) ?></span><?php endfor; ?>
         </span>
         <?php if ($wIdx < count($heroWords) - 1): $i++; ?>
           <span class="hero__dot" style="--i:<?= $i ?>" aria-hidden="true">·</span>
         <?php endif; ?>
       <?php endforeach; ?>
+      <span class="hero__cursor" aria-hidden="true" style="--i:<?= $i + 1 ?>"></span>
     </h1>
+    <p class="hero__tag-meta" aria-hidden="true">
+      <span class="hero__tag-bracket">&lt;</span>
+      <span class="hero__tag-status"><span class="hero__tag-pulse"></span>system.online</span>
+      <span class="hero__tag-bracket">/&gt;</span>
+    </p>
 
     <p class="hero__sub" data-reveal data-reveal-delay="200">
       We engineer premium websites, Shopify storefronts and business automation
@@ -197,13 +192,54 @@ $faq = [
       <p class="ar-section__lead">Each engagement is built around measurable business results, not deliverable checklists.</p>
     </header>
 
+    <?php
+      // Per-card meta: a hero stat + a tag tag + a sparkline path. Keeps the
+      // controller untouched (services array remains 4-keys: title/desc/href/icon).
+      // Sparkline paths are normalized to a 100×30 viewBox — drawn by CSS keyframes.
+      $serviceMeta = [
+        ['stat' => '95+',  'unit' => 'Lighthouse', 'tag' => 'WEB · LCP < 1s',     'spark' => 'M0 24 L18 18 L32 22 L50 12 L66 14 L82 6 L100 4'],
+        ['stat' => '2.3×', 'unit' => 'Conv. lift', 'tag' => 'SHOPIFY · DTC',      'spark' => 'M0 22 L14 20 L28 24 L44 16 L60 18 L76 10 L100 2'],
+        ['stat' => '24/7', 'unit' => 'Operated',   'tag' => 'OPS · CATALOGUE',    'spark' => 'M0 18 L16 22 L30 12 L46 20 L62 8 L78 14 L100 6'],
+        ['stat' => '12hr', 'unit' => 'Saved /wk',  'tag' => 'AUTO · INTEGRATIONS','spark' => 'M0 26 L12 18 L24 22 L40 10 L56 14 L72 6 L100 2'],
+      ];
+    ?>
     <div class="ar-bento" data-ar-bento>
-      <?php foreach ($services as $i => $svc): ?>
+      <?php foreach ($services as $i => $svc):
+        $meta = $serviceMeta[$i] ?? ['stat'=>'—','unit'=>'','tag'=>'','spark'=>'M0 16 L100 16'];
+      ?>
         <a class="ar-bento__item" href="<?= htmlspecialchars($svc['href']) ?>" data-tilt data-ar-reveal style="transition-delay: <?= $i * 60 ?>ms">
-          <span class="ar-bento__icon" aria-hidden="true"><?= $svc['icon'] ?></span>
+          <span class="ar-bento__border" aria-hidden="true"></span>
+          <span class="ar-bento__grid" aria-hidden="true"></span>
+          <span class="ar-bento__scan" aria-hidden="true"></span>
+
+          <header class="ar-bento__head">
+            <span class="ar-bento__icon" aria-hidden="true">
+              <span class="ar-bento__icon-pulse"></span>
+              <?= $svc['icon'] ?>
+            </span>
+            <span class="ar-bento__tag"><?= htmlspecialchars($meta['tag']) ?></span>
+          </header>
+
           <h3 class="ar-bento__title"><?= htmlspecialchars($svc['title']) ?></h3>
           <p class="ar-bento__desc"><?= htmlspecialchars($svc['desc']) ?></p>
-          <span class="ar-bento__link">Learn more <span aria-hidden="true">→</span></span>
+
+          <footer class="ar-bento__foot">
+            <span class="ar-bento__stat">
+              <span class="ar-bento__stat-val"><?= htmlspecialchars($meta['stat']) ?></span>
+              <span class="ar-bento__stat-unit"><?= htmlspecialchars($meta['unit']) ?></span>
+            </span>
+            <svg class="ar-bento__spark" viewBox="0 0 100 30" aria-hidden="true" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="sparkfill-<?= $i ?>" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%"  stop-color="#2A9D8F" stop-opacity=".45"/>
+                  <stop offset="100%" stop-color="#2A9D8F" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="<?= $meta['spark'] ?> L100 30 L0 30 Z" fill="url(#sparkfill-<?= $i ?>)"/>
+              <path d="<?= $meta['spark'] ?>" fill="none" stroke="#2A9D8F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="ar-bento__spark-line"/>
+            </svg>
+            <span class="ar-bento__link">Learn more <span aria-hidden="true">→</span></span>
+          </footer>
         </a>
       <?php endforeach; ?>
     </div>

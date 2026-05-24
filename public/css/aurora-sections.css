@@ -8,52 +8,315 @@
  *  Layered after style.css + tokens.css, before any page-specific overrides.
  * ========================================================================== */
 
-/* ── Hero showpiece — outline-stroke banner backdrop ───────────────────── */
-/* Sits inside .hero, behind all content. Drifts horizontally on a slow loop.
-   Stroke-only typography keeps it whispery rather than competitive with the
-   hero title in front. Paused offscreen via .hero__banner.is-paused (set by
-   motion.js's marqueePauseOffscreen scene — selector reused).                */
-.hero__banner {
+/* ─────────────────────────────────────────────────────────────────────────
+   Hero showpiece — technical 3D-movie background (R5)
+   ─────────────────────────────────────────────────────────────────────────
+   Replaces the previous outline-stroke text banner. Composed of 4 data-viz
+   widgets (line/bar/donut/network) + 4 floating tech icons + corner HUD
+   frames. Sits inside .hero, behind all content. Pure SVG + CSS keyframes.
+   Paused offscreen via .hero__tech-bg.is-paused (motion.js's
+   marqueePauseOffscreen scene — selector reused via data-ar-marquee).
+   ───────────────────────────────────────────────────────────────────────── */
+.hero__tech-bg {
   position: absolute;
   inset: 0;
   z-index: -1;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-          mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 35%, rgba(0,0,0,.6) 60%, transparent 90%);
+          mask-image: radial-gradient(ellipse at center, #000 35%, rgba(0,0,0,.6) 60%, transparent 90%);
+  perspective: 1200px;
 }
-.hero__banner-strip {
+.hero__tech-bg.is-paused .ht-widget,
+.hero__tech-bg.is-paused .ht-icon,
+.hero__tech-bg.is-paused .ht-bar,
+.hero__tech-bg.is-paused .ht-line-stroke,
+.hero__tech-bg.is-paused .ht-line-area,
+.hero__tech-bg.is-paused .ht-donut-arc,
+.hero__tech-bg.is-paused .ht-edge,
+.hero__tech-bg.is-paused .ht-node { animation-play-state: paused !important; }
+
+/* Widget chrome — small label above each chart, glass card behind */
+.ht-widget {
+  position: absolute;
+  top: var(--top, auto);
+  left: var(--left, auto);
+  right: var(--right, auto);
+  width: clamp(140px, 18vw, 240px);
+  padding: .55rem .7rem;
+  background: rgba(15, 37, 51, .35);
+  border: 1px solid rgba(42,157,143,.18);
+  border-radius: 10px;
+  -webkit-backdrop-filter: blur(6px);
+          backdrop-filter: blur(6px);
+  opacity: 0;
+  transform: translate3d(0,0,0) rotateX(8deg) rotateY(-6deg);
+  transform-style: preserve-3d;
+  animation:
+    ht-widget-in 1.2s var(--ar-ease-out-quint, cubic-bezier(.22,1,.36,1)) var(--delay, 0s) forwards,
+    ht-widget-float 14s ease-in-out infinite var(--delay, 0s);
+  will-change: transform, opacity;
+}
+.ht-widget--bars   { transform: translate3d(0,0,0) rotateX(8deg)  rotateY(6deg); }
+.ht-widget--net    { transform: translate3d(0,0,0) rotateX(-4deg) rotateY(8deg); }
+.ht-widget--donut  { width: clamp(120px, 14vw, 180px); }
+.ht-widget svg { width: 100%; height: auto; display: block; margin-top: .25rem; }
+
+.ht-label {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  width: max-content;
-  animation: ar-hero-banner-drift 70s linear infinite;
-  font-family: 'Ubuntu', system-ui, sans-serif;
-  font-weight: 700;
-  font-size: clamp(6.5rem, 16vw, 14rem);
-  line-height: 0.95;
-  white-space: nowrap;
-  letter-spacing: -.045em;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(255,255,255,.055);
+  gap: .4rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .58rem;
+  letter-spacing: .14em;
+  color: rgba(255,255,255,.55);
+  text-transform: uppercase;
 }
-.hero__banner-strip > span { display: inline-block; }
-.hero__banner-strip .accent {
-  -webkit-text-stroke: 1.2px rgba(42,157,143,.22);
-  color: transparent;
+.ht-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--clr-accent); box-shadow: 0 0 6px currentColor; }
+.ht-dot--accent { background: var(--clr-accent); color: var(--clr-accent); }
+.ht-dot--gold   { background: var(--clr-cta);    color: var(--clr-cta); }
+
+/* Line / area chart */
+.ht-line-stroke {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: ht-line-draw 4.5s ease-in-out infinite var(--delay, 0s);
 }
-.hero__banner-strip .gold {
-  -webkit-text-stroke: 1.2px rgba(244,162,97,.18);
-  color: transparent;
+.ht-line-area { opacity: 0; animation: ht-line-fade 4.5s ease-in-out infinite var(--delay, 0s); }
+.ht-line-dot  { animation: ht-line-dot-pulse 4.5s ease-in-out infinite var(--delay, 0s); }
+@keyframes ht-line-draw {
+  0%, 5%   { stroke-dashoffset: 420; }
+  60%      { stroke-dashoffset: 0; }
+  90%, 100% { stroke-dashoffset: 0; }
 }
-@keyframes ar-hero-banner-drift {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(-25%, 0, 0); }
+@keyframes ht-line-fade {
+  0%, 30%  { opacity: 0; }
+  65%      { opacity: 1; }
+  90%, 100% { opacity: 1; }
+}
+@keyframes ht-line-dot-pulse {
+  0%, 60%  { opacity: 0; transform: scale(0); transform-origin: 200px 14px; }
+  70%      { opacity: 1; transform: scale(1.6); }
+  85%      { opacity: 1; transform: scale(1); }
+  100%     { opacity: .8; }
+}
+
+/* Bar chart — bars grow on a stagger */
+.ht-bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transform: scaleY(0);
+  fill: var(--clr-accent);
+  opacity: .8;
+  animation: ht-bar-grow 4s ease-in-out infinite;
+}
+.ht-bar:nth-child(1)  { animation-delay: calc(var(--delay, 0s) + 0.05s); }
+.ht-bar:nth-child(2)  { animation-delay: calc(var(--delay, 0s) + 0.15s); }
+.ht-bar:nth-child(3)  { animation-delay: calc(var(--delay, 0s) + 0.25s); }
+.ht-bar:nth-child(4)  { animation-delay: calc(var(--delay, 0s) + 0.35s); }
+.ht-bar:nth-child(5)  { animation-delay: calc(var(--delay, 0s) + 0.45s); }
+.ht-bar:nth-child(6)  { animation-delay: calc(var(--delay, 0s) + 0.55s); fill: var(--clr-cta); }
+.ht-bar:nth-child(7)  { animation-delay: calc(var(--delay, 0s) + 0.65s); }
+.ht-bar:nth-child(8)  { animation-delay: calc(var(--delay, 0s) + 0.75s); fill: var(--clr-cta); }
+.ht-bar:nth-child(9)  { animation-delay: calc(var(--delay, 0s) + 0.85s); }
+.ht-bar:nth-child(10) { animation-delay: calc(var(--delay, 0s) + 0.95s); fill: var(--clr-cta); }
+@keyframes ht-bar-grow {
+  0%        { transform: scaleY(0); }
+  60%, 80%  { transform: scaleY(1); }
+  100%      { transform: scaleY(0.2); }
+}
+
+/* Donut — arc fills and unfills */
+.ht-donut-arc {
+  animation: ht-donut-spin 6s ease-in-out infinite;
+}
+@keyframes ht-donut-spin {
+  0%        { stroke-dashoffset: 238.7; }
+  50%       { stroke-dashoffset: 60; }
+  100%      { stroke-dashoffset: 238.7; }
+}
+
+/* Network — edges pulse along, central node breathes */
+.ht-edge {
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  animation: ht-edge-pulse 3s linear infinite;
+}
+.ht-edge:nth-child(2) { animation-delay: .4s; }
+.ht-edge:nth-child(3) { animation-delay: .8s; }
+.ht-edge:nth-child(4) { animation-delay: 1.2s; }
+.ht-edge:nth-child(5) { animation-delay: 1.6s; }
+.ht-edge:nth-child(6) { animation-delay: 2.0s; }
+@keyframes ht-edge-pulse {
+  0%   { stroke-dashoffset: 80;  opacity: .15; }
+  40%  { opacity: 1; }
+  80%  { stroke-dashoffset: -80; opacity: .15; }
+  100% { stroke-dashoffset: -80; opacity: 0; }
+}
+.ht-node--center { animation: ht-node-breathe 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ht-node-breathe {
+  0%, 100% { transform: scale(1);   filter: drop-shadow(0 0 4px rgba(42,157,143,.6)); }
+  50%      { transform: scale(1.3); filter: drop-shadow(0 0 12px rgba(42,157,143,.9)); }
+}
+
+/* Floating mono icons */
+.ht-icon {
+  position: absolute;
+  top: var(--top, auto);
+  left: var(--left, auto);
+  right: var(--right, auto);
+  width: clamp(28px, 3vw, 44px);
+  height: clamp(28px, 3vw, 44px);
+  color: rgba(42,157,143,.5);
+  opacity: 0;
+  animation:
+    ht-icon-in 1.2s var(--ar-ease-out-quint, cubic-bezier(.22,1,.36,1)) var(--delay, 0s) forwards,
+    ht-icon-float 9s ease-in-out infinite var(--delay, 0s);
+}
+.ht-icon svg { width: 100%; height: 100%; }
+.ht-icon--store { color: rgba(244,162,97,.55); }
+.ht-icon--gear  { animation:
+                    ht-icon-in 1.2s var(--ar-ease-out-quint, cubic-bezier(.22,1,.36,1)) var(--delay, 0s) forwards,
+                    ht-icon-float 9s ease-in-out infinite var(--delay, 0s),
+                    ht-icon-spin 12s linear infinite var(--delay, 0s); }
+
+/* Widget + icon entrance + idle float */
+@keyframes ht-widget-in {
+  to { opacity: .9; }
+}
+@keyframes ht-icon-in {
+  to { opacity: 1; }
+}
+@keyframes ht-widget-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotateX(8deg) rotateY(-6deg); }
+  50%      { transform: translate3d(0, -14px, 0) rotateX(8deg) rotateY(-6deg); }
+}
+.ht-widget--bars  { animation-name: ht-widget-in, ht-widget-float-bars; }
+.ht-widget--net   { animation-name: ht-widget-in, ht-widget-float-net; }
+@keyframes ht-widget-float-bars {
+  0%, 100% { transform: translate3d(0, 0, 0)    rotateX(8deg)  rotateY(6deg); }
+  50%      { transform: translate3d(0, -10px, 0) rotateX(8deg)  rotateY(6deg); }
+}
+@keyframes ht-widget-float-net {
+  0%, 100% { transform: translate3d(0, 0, 0)    rotateX(-4deg) rotateY(8deg); }
+  50%      { transform: translate3d(0, -12px, 0) rotateX(-4deg) rotateY(8deg); }
+}
+@keyframes ht-icon-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(0, -16px, 0); }
+}
+@keyframes ht-icon-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Corner HUD frames — purely decorative */
+.ht-frame {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(42,157,143,.35);
+  pointer-events: none;
+}
+.ht-frame--tl { top: 1.5rem;    left: 1.5rem;    border-right: none;  border-bottom: none; }
+.ht-frame--tr { top: 1.5rem;    right: 1.5rem;   border-left:  none;  border-bottom: none; }
+.ht-frame--bl { bottom: 1.5rem; left: 1.5rem;    border-right: none;  border-top:    none; }
+.ht-frame--br { bottom: 1.5rem; right: 1.5rem;   border-left:  none;  border-top:    none; }
+
+/* Mobile: hide the donut + net widgets (too cluttered on narrow viewports);
+   keep line + bars + icons so the hero still feels alive. */
+@media (max-width: 767.98px) {
+  .ht-widget--donut,
+  .ht-widget--net,
+  .ht-icon--gear { display: none; }
+  .ht-widget--line  { --left: 4%; --top: 18%; }
+  .ht-widget--bars  { --right: 4%; --top: 22%; }
+  .ht-icon { width: 24px; height: 24px; }
+  .ht-frame { width: 16px; height: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ht-widget, .ht-icon { animation: none !important; opacity: .9 !important; transform: none !important; }
+  .ht-bar { animation: none !important; transform: scaleY(1) !important; }
+  .ht-line-stroke { animation: none !important; stroke-dashoffset: 0 !important; }
+  .ht-line-area   { animation: none !important; opacity: 1 !important; }
+  .ht-line-dot    { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .ht-donut-arc   { animation: none !important; }
+  .ht-edge        { animation: none !important; stroke-dashoffset: 0 !important; opacity: .5 !important; }
+  .ht-node--center { animation: none !important; }
+}
+
+/* ── Hero tagline — neon glow + status meta + terminal cursor ────────── */
+.hero__title--letters {
+  filter: drop-shadow(0 0 32px rgba(42,157,143,.22));
+}
+.hero__char {
+  text-shadow:
+    0 0 6px rgba(42,157,143,.45),
+    0 0 18px rgba(42,157,143,.22);
+}
+.hero__char.is-scrambling {
+  color: var(--clr-accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-shadow: 0 0 28px rgba(42,157,143,.85);
+}
+.hero__dot {
+  color: var(--clr-accent);
+  text-shadow: 0 0 24px rgba(42,157,143,.7);
+  animation: heroChar 1.05s cubic-bezier(.22,1,.36,1) forwards,
+             hero-dot-pulse 2.6s ease-in-out infinite 2.5s;
+  animation-delay: calc(.18s + var(--i,0) * 55ms), 2.5s;
+}
+@keyframes hero-dot-pulse {
+  0%, 100% { text-shadow: 0 0 14px rgba(42,157,143,.4); }
+  50%      { text-shadow: 0 0 26px rgba(42,157,143,.9); }
+}
+.hero__cursor {
+  display: inline-block;
+  width: .12em;
+  height: 1em;
+  margin-inline-start: .2em;
+  background: var(--clr-cta);
+  vertical-align: -.05em;
+  opacity: 0;
+  box-shadow: 0 0 18px rgba(244,162,97,.7);
+  animation: hero-cursor-in .3s ease-out forwards,
+             hero-cursor-blink 1s steps(2) infinite;
+  animation-delay: calc(.18s + var(--i,0) * 55ms + .4s), calc(.18s + var(--i,0) * 55ms + .4s);
+}
+@keyframes hero-cursor-in   { to { opacity: 1; } }
+@keyframes hero-cursor-blink { 50% { opacity: 0; } }
+
+.hero__tag-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  margin: 0 auto 1.5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .72rem;
+  letter-spacing: .12em;
+  color: rgba(255,255,255,.55);
+  text-transform: lowercase;
+  opacity: 0;
+  animation: hero-meta-in .8s ease-out 2s forwards;
+}
+.hero__tag-bracket { color: var(--clr-accent); font-weight: 700; }
+.hero__tag-status { display: inline-flex; align-items: center; gap: .35rem; }
+.hero__tag-pulse {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #6ce5d6;
+  box-shadow: 0 0 0 0 rgba(108,229,214,.6);
+  animation: hero-meta-pulse 2s ease-out infinite;
+}
+@keyframes hero-meta-in   { to { opacity: 1; } }
+@keyframes hero-meta-pulse {
+  0%   { box-shadow: 0 0 0 0   rgba(108,229,214,.6); }
+  70%  { box-shadow: 0 0 0 10px rgba(108,229,214,0); }
+  100% { box-shadow: 0 0 0 0   rgba(108,229,214,0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero__banner-strip { animation: none !important; }
+  .hero__cursor, .hero__tag-pulse { animation: none !important; opacity: 1 !important; }
+  .hero__tag-meta { opacity: 1 !important; }
 }
 
 /* Optional per-letter hover (desktop, fine pointer). Pure CSS; no JS. */
@@ -255,6 +518,208 @@
   transition: gap .25s ease;
 }
 .ar-bento__item:hover .ar-bento__link { gap: .85rem; }
+
+/* ── R5 — Bento card "engineering widget" upgrade ─────────────────────── */
+/* Rotating conic gradient border (premium tech halo, paints only on hover). */
+.ar-bento__border {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--angle, 0deg),
+    rgba(42,157,143,.85) 0%,
+    transparent 25%,
+    rgba(244,162,97,.6) 50%,
+    transparent 75%,
+    rgba(42,157,143,.85) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  opacity: 0;
+  transition: opacity .4s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+.ar-bento__item:hover .ar-bento__border { opacity: 1; animation: ar-card-border-spin 4s linear infinite; }
+@property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes ar-card-border-spin {
+  from { --angle: 0deg;   transform: rotate(0deg); }
+  to   { --angle: 360deg; transform: rotate(360deg); }
+}
+/* Firefox fallback — no @property, so animate via background-image alone. */
+@supports not (background: paint(angle)) {
+  .ar-bento__item:hover .ar-bento__border {
+    animation: ar-card-border-fallback 4s linear infinite;
+  }
+  @keyframes ar-card-border-fallback {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+}
+
+/* Subtle grid overlay — tech blueprint feel */
+.ar-bento__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(42,157,143,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(42,157,143,.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center;
+  opacity: .6;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: radial-gradient(circle at 50% 0%, #000, transparent 75%);
+          mask-image: radial-gradient(circle at 50% 0%, #000, transparent 75%);
+}
+
+/* Scan-line sweep that fires once on hover */
+.ar-bento__scan {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(42,157,143,.22) 50%, transparent 100%);
+  background-size: 100% 30%;
+  background-position: 0 -30%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+}
+.ar-bento__item:hover .ar-bento__scan {
+  opacity: 1;
+  animation: ar-card-scan 1.6s ease-out;
+}
+@keyframes ar-card-scan {
+  from { background-position: 0 -30%; }
+  to   { background-position: 0 130%; }
+}
+
+/* Card header: icon left, tag right */
+.ar-bento__head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: .25rem;
+}
+.ar-bento__tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .62rem;
+  letter-spacing: .15em;
+  color: rgba(255,255,255,.45);
+  padding: .25rem .5rem;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 4px;
+  background: rgba(0,0,0,.2);
+}
+
+/* Icon with idle accent ring pulse */
+.ar-bento__icon {
+  position: relative;
+  width: 54px !important;
+  height: 54px !important;
+  border-radius: 12px !important;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(42,157,143,.25), transparent 65%),
+    rgba(42,157,143,.10) !important;
+  border: 1px solid rgba(42,157,143,.35) !important;
+  margin-bottom: 0 !important;
+  overflow: visible;
+  z-index: 2;
+}
+.ar-bento__icon svg { width: 26px !important; height: 26px !important; position: relative; z-index: 1; }
+.ar-bento__icon-pulse {
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 1px solid rgba(42,157,143,.5);
+  animation: ar-card-icon-pulse 3s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes ar-card-icon-pulse {
+  0%   { transform: scale(1);   opacity: .8; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+.ar-bento__item:hover .ar-bento__icon { box-shadow: 0 0 26px rgba(42,157,143,.4); }
+
+/* Body title + desc gain z-index so they sit above the grid/scan layers */
+.ar-bento__title, .ar-bento__desc { position: relative; z-index: 2; }
+
+/* Footer: stat number + sparkline + link */
+.ar-bento__foot {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px dashed rgba(42,157,143,.18);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+}
+.ar-bento__stat {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  gap: .25rem;
+}
+.ar-bento__stat-val {
+  font-family: 'Ubuntu', sans-serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  background: linear-gradient(135deg, #fff, var(--clr-accent));
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.ar-bento__stat-unit {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .58rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.5);
+}
+.ar-bento__spark {
+  width: 100%;
+  max-width: 110px;
+  height: 28px;
+  justify-self: center;
+  opacity: .8;
+}
+.ar-bento__spark-line {
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  animation: ar-card-spark-draw 3.5s ease-in-out infinite;
+}
+@keyframes ar-card-spark-draw {
+  0%   { stroke-dashoffset: 240; }
+  50%  { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -240; }
+}
+.ar-bento__link {
+  margin-top: 0 !important;
+  font-size: .82rem !important;
+  white-space: nowrap;
+}
+
+/* Mobile-friendly: stat stays inline, spark hides, tag wraps small */
+@media (max-width: 640px) {
+  .ar-bento__head { flex-wrap: wrap; }
+  .ar-bento__tag { font-size: .58rem; }
+  .ar-bento__foot { grid-template-columns: auto auto; gap: .85rem; }
+  .ar-bento__spark { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-bento__border, .ar-bento__scan { animation: none !important; }
+  .ar-bento__icon-pulse { animation: none !important; opacity: .3 !important; transform: none !important; }
+  .ar-bento__spark-line { animation: none !important; stroke-dashoffset: 0 !important; }
+}
 
 /* ── Process — horizontal pin scroll ───────────────────────────────────── */
 .ar-process {
