@@ -87,15 +87,19 @@ No JS changes — existing motion.js scenes (`magneticCta`, `scrollProgress`) au
 
 ---
 
-## R4 — Component library
+## R4 — Component library + hero showpiece ✅
 
-- ⬜ Button variants: `.btn--primary` (teal), `.btn--cta` (gold), `.btn--ghost`
-- ⬜ Card variants: `.card--glass`, `.card--bento`, `.card--case`
-- ⬜ Section wrapper utility with reveal-on-enter
-- ⬜ Animated counter component (count-up on enter)
-- ⬜ Accordion component
-- ⬜ Marquee component
-- ⬜ Page transition shell (fade + slide, links intercepted)
+- ✅ **Hero showpiece — letter-by-letter reveal.** Each char wrapped in `<span class="hero__char" style="--i:N">`, with stagger via CSS `animation-delay: calc(.18s + var(--i) * 55ms)`. Total reveal ~2.1s for the last letter. Pure-CSS keyframe (no JS, no FOUC) — rules live in `critical-css.php` so they apply before paint. Accessibility preserved via `.visually-hidden` sibling reading the full phrase to screen readers. The dot separators get the accent colour and a slight scale-up during the slide.
+- ✅ **Hero showpiece — drifting banner backdrop.** Outline-stroke (`-webkit-text-stroke`) "Code · Automate · Scale ·" repeated 4× scrolling horizontally on a 70s linear loop. Alternating accent + gold strokes break monotony. Mask-image edge fade, reduced-motion gated.
+- ✅ Per-letter hover (desktop, fine pointer): gold glow + 6px lift via pure-CSS `:hover` on `.hero__char`. The dots scale up + glow on hover too.
+- ✅ Button variants audited — `.btn--cta` (gold gradient, primary), `.btn--primary` (solid teal), `.btn--ghost` (transparent + border). All instances site-wide carry `data-magnetic` where they make sense.
+- ✅ Card variants documented — `.glass` (legacy), `.ar-bento__item` (with `data-tilt`), `.ar-case`, `.ar-testimonial`. Each with markup recipes in `docs/components.md`.
+- ✅ `.ar-section` wrapper documented as the canonical section primitive.
+- ✅ Animated counter (`[data-counter]`) — already shipped R1, documented as reusable.
+- ✅ Accordion (`<details class="ar-faq-item">`) — already shipped R2, documented as reusable. Pure CSS chevron, no JS needed.
+- ✅ Marquee (`.ar-marquee` + `[data-ar-marquee]`) — already shipped R2, documented as reusable.
+- ✅ `docs/components.md` created — full catalogue with markup recipes, when to use, and the "adding a new component" decision tree.
+- ⬜ Page transitions — **decision: not implementing.** Hijacked nav almost always degrades UX (back-button, focus, screen readers). If genuinely needed later, View Transitions API > a barba.js-style intercept. Logged in `docs/components.md`. (fade + slide, links intercepted)
 
 ---
 

@@ -40,6 +40,12 @@ h1,h2,h3{font-weight:700;line-height:1.15;letter-spacing:-.02em;text-wrap:balanc
 .hero__title-line{display:inline-block;max-width:18ch}
 .hero__title-word{display:inline-block;white-space:nowrap}
 .hero__title .dot{color:var(--clr-accent);display:inline-block;padding:0 .45rem;transform:translateY(-.05em)}
+.hero__title--letters{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .25em;line-height:1.04;padding-bottom:.05em}
+.hero__word{display:inline-flex;overflow:hidden;padding:0 .02em .12em}
+.hero__char,.hero__dot{display:inline-block;transform:translateY(110%);opacity:0;animation:heroChar 1.05s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(.18s + var(--i,0) * 55ms);will-change:transform}
+.hero__dot{color:var(--clr-accent);margin-inline:.1em;transform:translateY(110%) scale(.55)}
+@keyframes heroChar{to{transform:translateY(0) scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.hero__char,.hero__dot{transform:none!important;opacity:1!important;animation:none!important}}
 .hero__sub{font-size:clamp(1.05rem,1.5vw,1.25rem);color:var(--clr-muted);font-weight:300;max-width:620px;margin:0 auto 2.5rem;text-wrap:pretty}
 .hero__sub-strong{color:var(--clr-text);font-weight:400}
 .hero__cta{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center}

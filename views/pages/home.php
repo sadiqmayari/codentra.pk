@@ -85,6 +85,19 @@ $faq = [
 <section class="hero" aria-labelledby="hero-title">
   <canvas id="hero-canvas" class="hero__canvas" aria-hidden="true"></canvas>
   <canvas class="ar-aurora" aria-hidden="true"></canvas>
+
+  <!-- Drifting outline-stroke banner. Repeats 4× so the loop seam is offscreen.
+       Alternating accent/gold strokes break monotony without competing with
+       the foreground title. -->
+  <div class="hero__banner" aria-hidden="true">
+    <div class="hero__banner-strip">
+      <span>Code</span><span class="accent">·</span><span>Automate</span><span class="accent">·</span><span>Scale</span><span class="gold">·</span>
+      <span>Code</span><span class="accent">·</span><span>Automate</span><span class="accent">·</span><span>Scale</span><span class="gold">·</span>
+      <span>Code</span><span class="accent">·</span><span>Automate</span><span class="accent">·</span><span>Scale</span><span class="gold">·</span>
+      <span>Code</span><span class="accent">·</span><span>Automate</span><span class="accent">·</span><span>Scale</span><span class="gold">·</span>
+    </div>
+  </div>
+
   <div class="hero__grid" aria-hidden="true"></div>
   <div class="hero__blob hero__blob--1" aria-hidden="true"></div>
   <div class="hero__blob hero__blob--2" aria-hidden="true"></div>
@@ -97,10 +110,29 @@ $faq = [
       Available for Q3 2026 projects
     </span>
 
-    <h1 id="hero-title" class="hero__title" data-reveal data-reveal-delay="100">
-      <span class="hero__title-line">
-        <span class="hero__title-word">Code</span><span class="dot" aria-hidden="true">·</span><span class="hero__title-word">Automate</span><span class="dot" aria-hidden="true">·</span><span class="hero__title-word">Scale</span>
-      </span>
+    <?php
+      // Per-letter reveal. Each char gets a CSS `--i` index so the inline
+      // critical CSS can stagger animation-delay = .18s + i*55ms.
+      // Total reveal time: ~ .18 + 16*0.055 + 1.05 ≈ 2.1s for the last letter.
+      // The accessible label stays "Code · Automate · Scale" (sr-only span).
+      $heroWords = ['Code', 'Automate', 'Scale'];
+      $i = 0;
+    ?>
+    <h1 id="hero-title" class="hero__title hero__title--letters">
+      <span class="visually-hidden">Code · Automate · Scale</span>
+      <?php foreach ($heroWords as $wIdx => $word): ?>
+        <span class="hero__word" aria-hidden="true">
+          <?php
+            $len = mb_strlen($word);
+            for ($c = 0; $c < $len; $c++):
+              $ch = mb_substr($word, $c, 1);
+              $i++;
+          ?><span class="hero__char" style="--i:<?= $i ?>"><?= htmlspecialchars($ch) ?></span><?php endfor; ?>
+        </span>
+        <?php if ($wIdx < count($heroWords) - 1): $i++; ?>
+          <span class="hero__dot" style="--i:<?= $i ?>" aria-hidden="true">·</span>
+        <?php endif; ?>
+      <?php endforeach; ?>
     </h1>
 
     <p class="hero__sub" data-reveal data-reveal-delay="200">
