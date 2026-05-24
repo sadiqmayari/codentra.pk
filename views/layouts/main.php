@@ -3,10 +3,15 @@
  * @var \Seo    $seo      Configured SEO instance from controller
  * @var string  $content  Captured view output
  */
-$cssVer = @filemtime(PUBLIC_PATH . '/css/style.css') ?: time();
-$jsVer  = @filemtime(PUBLIC_PATH . '/js/main.js')    ?: time();
-$cssHref = '/public/css/style.css?v=' . $cssVer;
-$jsHref  = '/public/js/main.js?v=' . $jsVer;
+$cssVer    = @filemtime(PUBLIC_PATH . '/css/style.css')  ?: time();
+$tokensVer = @filemtime(PUBLIC_PATH . '/css/tokens.css') ?: time();
+$jsVer     = @filemtime(PUBLIC_PATH . '/js/main.js')     ?: time();
+$motionVer = @filemtime(PUBLIC_PATH . '/js/motion.js')   ?: time();
+$cssHref    = '/public/css/style.css?v=' . $cssVer;
+$tokensHref = '/public/css/tokens.css?v=' . $tokensVer;
+$jsHref     = '/public/js/main.js?v=' . $jsVer;
+$motionHref = '/public/js/motion.js?v=' . $motionVer;
+$assetVer   = max($cssVer, $tokensVer, $jsVer, $motionVer);
 $isHome = ($_SERVER['REQUEST_URI'] ?? '/') === '/' || ($_SERVER['REQUEST_URI'] ?? '/') === '';
 ?>
 <!DOCTYPE html>
@@ -42,10 +47,14 @@ $isHome = ($_SERVER['REQUEST_URI'] ?? '/') === '/' || ($_SERVER['REQUEST_URI'] ?
 
   <link rel="preload" href="<?= $cssHref ?>" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="<?= $cssHref ?>"></noscript>
+
+  <link rel="preload" href="<?= $tokensHref ?>" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="<?= $tokensHref ?>"></noscript>
 </head>
 <body class="<?= $isHome ? 'is-home' : '' ?>">
 
   <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="ar-scroll-progress" aria-hidden="true"></div>
 
   <?php require VIEW_PATH . '/partials/header.php'; ?>
 
@@ -55,7 +64,9 @@ $isHome = ($_SERVER['REQUEST_URI'] ?? '/') === '/' || ($_SERVER['REQUEST_URI'] ?
 
   <?php require VIEW_PATH . '/partials/footer.php'; ?>
 
+  <script>window.__assetVer = '<?= $assetVer ?>';</script>
   <script src="<?= $jsHref ?>" defer></script>
+  <script src="<?= $motionHref ?>" defer></script>
 
   <?php if ($isHome): ?>
     <script>

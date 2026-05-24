@@ -6,6 +6,7 @@
 <!-- ── Hero ─────────────────────────────────────────────────────────────── -->
 <section class="hero" aria-labelledby="hero-title">
   <canvas id="hero-canvas" class="hero__canvas" aria-hidden="true"></canvas>
+  <canvas class="ar-aurora" aria-hidden="true"></canvas>
   <div class="hero__grid" aria-hidden="true"></div>
   <div class="hero__blob hero__blob--1" aria-hidden="true"></div>
   <div class="hero__blob hero__blob--2" aria-hidden="true"></div>
@@ -30,20 +31,20 @@
     </p>
 
     <div class="hero__cta" data-reveal data-reveal-delay="300">
-      <a class="btn btn--cta btn--icon" href="/contact">
+      <a class="btn btn--cta btn--icon" href="/contact" data-magnetic>
         Start a project
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
       </a>
-      <a class="btn btn--ghost" href="/services">Explore services</a>
+      <a class="btn btn--ghost" href="/services" data-magnetic>Explore services</a>
     </div>
 
     <div class="hero__stats" data-reveal data-reveal-delay="420">
       <div class="hero__stat">
-        <span class="hero__stat-value">50+</span>
+        <span class="hero__stat-value"><span data-counter="50" data-counter-suffix="+">50+</span></span>
         <span class="hero__stat-label">Projects shipped</span>
       </div>
       <div class="hero__stat">
-        <span class="hero__stat-value">95+</span>
+        <span class="hero__stat-value"><span data-counter="95" data-counter-suffix="+">95+</span></span>
         <span class="hero__stat-label">Lighthouse score</span>
       </div>
       <div class="hero__stat">

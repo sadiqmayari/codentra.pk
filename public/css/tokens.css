@@ -1,0 +1,113 @@
+/* ============================================================================
+ *  Codentra — tokens.css  (Aurora redesign, R0)
+ *
+ *  Additive token layer. Loaded AFTER style.css so :root values here override
+ *  matching ones — but everything new gets a `--ar-` prefix to avoid clashes.
+ *  The locked brand tokens in style.css stay untouched.
+ *
+ *  Lives in the redesign layer:
+ *    layer 0: critical-css.php  (above-the-fold paint)
+ *    layer 1: style.css         (locked legacy)
+ *    layer 2: tokens.css        (redesign additive)  ← you are here
+ *    layer 3: animations.css    (keyframes / scenes — TODO R2)
+ * ========================================================================== */
+
+:root {
+  /* ── Aurora gradients ────────────────────────────────────────────────── */
+  --ar-aurora-1:        #2A9D8F;                  /* teal blob */
+  --ar-aurora-2:        #4F5D75;                  /* slate blob */
+  --ar-aurora-3:        #F4A261;                  /* gold blob, used sparingly */
+  --ar-grad-aurora-a:   linear-gradient(135deg, #2A9D8F 0%, #4F5D75 100%);
+  --ar-grad-aurora-b:   linear-gradient(135deg, #F4A261 0%, #E76F51 100%);
+  --ar-grad-aurora-c:   radial-gradient(circle at 30% 20%, rgba(42,157,143,.35), transparent 60%),
+                        radial-gradient(circle at 80% 80%, rgba(244,162,97,.18), transparent 55%);
+
+  /* ── Motion ─────────────────────────────────────────────────────────── */
+  --ar-ease-out-quint:    cubic-bezier(0.22, 1, 0.36, 1);
+  --ar-ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
+  --ar-ease-bounce:       cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ar-dur-fast:    180ms;
+  --ar-dur-base:    320ms;
+  --ar-dur-slow:    640ms;
+  --ar-dur-reveal:  900ms;
+
+  /* ── Radii (extended) ───────────────────────────────────────────────── */
+  --ar-radius-xl: 2rem;
+
+  /* ── Glass / depth ──────────────────────────────────────────────────── */
+  --ar-glass-bg:        rgba(255, 255, 255, 0.04);
+  --ar-glass-border:    rgba(255, 255, 255, 0.10);
+  --ar-glass-blur:      blur(14px) saturate(160%);
+  --ar-shadow-glow:     0 0 40px rgba(42,157,143,0.25);
+  --ar-shadow-card:     0 18px 40px -18px rgba(0,0,0,0.55);
+  --ar-shadow-card-hi:  0 28px 60px -22px rgba(42,157,143,0.45);
+}
+
+/* ── Aurora canvas base ─────────────────────────────────────────────────── */
+.ar-aurora {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s var(--ar-ease-out-quint);
+}
+.ar-aurora.is-ready { opacity: 1; }
+
+/* ── Scroll progress bar (top of viewport) ─────────────────────────────── */
+.ar-scroll-progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--clr-accent), var(--clr-cta));
+  z-index: 200;
+  pointer-events: none;
+  will-change: width;
+  box-shadow: 0 0 12px rgba(42,157,143,.55);
+}
+
+/* ── Custom cursor (desktop only, JS toggles .is-active) ───────────────── */
+.ar-cursor {
+  position: fixed;
+  top: 0; left: 0;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--clr-accent);
+  box-shadow: 0 0 16px rgba(42,157,143,0.6);
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  mix-blend-mode: screen;
+  transform: translate3d(-100px, -100px, 0);
+  transition: opacity .2s ease, transform .08s linear, width .25s var(--ar-ease-out-quint), height .25s var(--ar-ease-out-quint);
+  will-change: transform;
+}
+.ar-cursor.is-active { opacity: 1; }
+.ar-cursor.is-hovering {
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  background: transparent;
+  border: 1.5px solid var(--clr-accent);
+  box-shadow: 0 0 22px rgba(42,157,143,0.5);
+}
+@media (hover: none), (pointer: coarse) {
+  .ar-cursor { display: none !important; }
+}
+
+/* ── Magnetic CTA prep ─────────────────────────────────────────────────── */
+[data-magnetic] {
+  will-change: transform;
+  transition: transform .25s var(--ar-ease-out-quint);
+}
+
+/* ── Reduced motion overrides (own rules so they always win) ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  .ar-aurora { opacity: 1 !important; transition: none; }
+  .ar-scroll-progress { display: none; }
+  .ar-cursor { display: none !important; }
+  [data-magnetic] { transition: none !important; transform: none !important; }
+}
