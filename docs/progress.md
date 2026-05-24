@@ -124,5 +124,5 @@ Aurora canvas layered into hero, magnetic CTAs, counter stats, scroll-progress b
 ## Commit Log
 
 - `[0a5f731]` docs: scaffold Aurora redesign documentation set
-- `[next]`    R0 + R1 — vendor self-host, motion.js + aurora + cursor + lenis, hero magnetic CTAs + counter stats + scroll-progress bar
+- `[d2005ce]` R0 + R1 — vendor self-host, motion.js + aurora + cursor + lenis, hero magnetic CTAs + counter stats + scroll-progress bar
 
