@@ -95,6 +95,28 @@
     }
   }
 
+  // ── Aurora-redesign reveal (parallel system, GSAP-independent) ─────────
+  // [data-ar-reveal] starts opacity:0 in CSS; we add .is-in on enter. This
+  // is the GSAP-independent fallback so the page is never blank if motion.js
+  // fails to load. motion.js may layer richer effects on top later.
+  const arReveals = document.querySelectorAll('[data-ar-reveal]');
+  if (arReveals.length) {
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      arReveals.forEach(el => el.classList.add('is-in'));
+    } else {
+      const io2 = new IntersectionObserver((entries, obs) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            obs.unobserve(entry.target);
+          }
+        }
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+      arReveals.forEach(el => io2.observe(el));
+    }
+  }
+
   // ── Smooth scroll for in-page anchors ──────────────────────────────────
   document.addEventListener('click', e => {
     const link = e.target.closest('a[href^="#"]');

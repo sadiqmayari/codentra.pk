@@ -3,15 +3,17 @@
  * @var \Seo    $seo      Configured SEO instance from controller
  * @var string  $content  Captured view output
  */
-$cssVer    = @filemtime(PUBLIC_PATH . '/css/style.css')  ?: time();
-$tokensVer = @filemtime(PUBLIC_PATH . '/css/tokens.css') ?: time();
-$jsVer     = @filemtime(PUBLIC_PATH . '/js/main.js')     ?: time();
-$motionVer = @filemtime(PUBLIC_PATH . '/js/motion.js')   ?: time();
+$cssVer     = @filemtime(PUBLIC_PATH . '/css/style.css')           ?: time();
+$tokensVer  = @filemtime(PUBLIC_PATH . '/css/tokens.css')          ?: time();
+$arSecVer   = @filemtime(PUBLIC_PATH . '/css/aurora-sections.css') ?: time();
+$jsVer      = @filemtime(PUBLIC_PATH . '/js/main.js')              ?: time();
+$motionVer  = @filemtime(PUBLIC_PATH . '/js/motion.js')            ?: time();
 $cssHref    = '/public/css/style.css?v=' . $cssVer;
 $tokensHref = '/public/css/tokens.css?v=' . $tokensVer;
+$arSecHref  = '/public/css/aurora-sections.css?v=' . $arSecVer;
 $jsHref     = '/public/js/main.js?v=' . $jsVer;
 $motionHref = '/public/js/motion.js?v=' . $motionVer;
-$assetVer   = max($cssVer, $tokensVer, $jsVer, $motionVer);
+$assetVer   = max($cssVer, $tokensVer, $arSecVer, $jsVer, $motionVer);
 $isHome = ($_SERVER['REQUEST_URI'] ?? '/') === '/' || ($_SERVER['REQUEST_URI'] ?? '/') === '';
 ?>
 <!DOCTYPE html>
@@ -50,6 +52,9 @@ $isHome = ($_SERVER['REQUEST_URI'] ?? '/') === '/' || ($_SERVER['REQUEST_URI'] ?
 
   <link rel="preload" href="<?= $tokensHref ?>" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="<?= $tokensHref ?>"></noscript>
+
+  <link rel="preload" href="<?= $arSecHref ?>" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="<?= $arSecHref ?>"></noscript>
 </head>
 <body class="<?= $isHome ? 'is-home' : '' ?>">
 

@@ -153,6 +153,78 @@
         }
       },
 
+      // (data-ar-reveal handled by main.js IO — GSAP-independent fallback.)
+
+      // R2 — services bento 3D tilt ─────────────────────────────────────
+      bentoTilt: function () {
+        if (touch || mobile) return;
+        var cards = document.querySelectorAll('[data-tilt]');
+        if (!cards.length) return;
+        var max = 8; // max tilt degrees
+        cards.forEach(function (card) {
+          var rect;
+          var enter = function () { rect = card.getBoundingClientRect(); };
+          var move = function (e) {
+            if (!rect) rect = card.getBoundingClientRect();
+            var px = (e.clientX - rect.left) / rect.width;
+            var py = (e.clientY - rect.top)  / rect.height;
+            var rx = (py - 0.5) * -2 * max;
+            var ry = (px - 0.5) *  2 * max;
+            card.style.setProperty('--mx', (px * 100) + '%');
+            card.style.setProperty('--my', (py * 100) + '%');
+            gsap.to(card, { rotateX: rx, rotateY: ry, transformPerspective: 800, duration: 0.4, ease: 'power3.out' });
+          };
+          var leave = function () {
+            gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.6, ease: 'power3.out' });
+            rect = null;
+          };
+          card.addEventListener('pointerenter', enter);
+          card.addEventListener('pointermove',  move);
+          card.addEventListener('pointerleave', leave);
+        });
+      },
+
+      // R2 — marquee pause when offscreen ───────────────────────────────
+      marqueePauseOffscreen: function () {
+        var strips = document.querySelectorAll('[data-ar-marquee]');
+        if (!strips.length || !('IntersectionObserver' in window)) return;
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            e.target.classList.toggle('is-paused', !e.isIntersecting);
+          });
+        }, { threshold: 0 });
+        strips.forEach(function (s) { io.observe(s); });
+      },
+
+      // R2 — horizontal pin-scroll process (desktop ≥1024 only) ─────────
+      processHorizontal: function () {
+        if (mobile) return;
+        if (!window.matchMedia('(min-width: 1024px)').matches) return;
+
+        var pin   = document.querySelector('[data-ar-process]');
+        if (!pin) return;
+        var track = pin.querySelector('.ar-process__track');
+        if (!track) return;
+
+        var getDistance = function () {
+          return Math.max(0, track.scrollWidth - window.innerWidth + 64);
+        };
+
+        gsap.to(track, {
+          x: function () { return -getDistance(); },
+          ease: 'none',
+          scrollTrigger: {
+            trigger: pin,
+            start: 'top top',
+            end: function () { return '+=' + getDistance(); },
+            pin: true,
+            scrub: 0.6,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+      },
+
       // R1 — counters ────────────────────────────────────────────────────
       counterUp: function () {
         var nodes = document.querySelectorAll('[data-counter]');

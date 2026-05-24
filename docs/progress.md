@@ -52,16 +52,19 @@ Aurora canvas layered into hero, magnetic CTAs, counter stats, scroll-progress b
 
 ---
 
-## R2 — Home sections
+## R2 — Home sections ✅
 
-- ⬜ Marquee — infinite client/tech-logo strip (CSS-driven, GSAP-paused offscreen)
-- ⬜ Bento services grid — 4 cards with 3D tilt hover (vanilla, no library)
-- ⬜ Horizontal pin-scroll process (4 steps, desktop only; stacked on mobile)
-- ⬜ Tech stack grid
-- ⬜ Case studies — pinned image-scrub scene (PLACEHOLDER content)
-- ⬜ Testimonials — Bento layout, scroll-reveal stagger
-- ⬜ FAQ — accessible accordion (details/summary base)
-- ⬜ Mega-CTA section with gradient gold button
+- ✅ Marquee — infinite logo strip (2 rows, opposite directions, CSS keyframes, mask-image edge fade). `marqueePauseOffscreen` GSAP scene toggles `.is-paused` via IntersectionObserver.
+- ✅ Bento services grid — asymmetric 1.4fr/1fr/1fr layout on desktop (first card spans 2 rows, last card spans 2 cols), 2-col on tablet, stacked on mobile. Each card has glass treatment + radial-gradient cursor-follow glow via `--mx/--my` CSS vars. `bentoTilt` scene adds 3D rotateX/rotateY follow (desktop, max ±8°).
+- ✅ Horizontal pin-scroll process — `processHorizontal` scene pins the section on ≥1024px and scrubs the inner flex track across the viewport. Stacks vertically below that breakpoint. `invalidateOnRefresh: true` so it recomputes on resize.
+- ✅ Tech stack — 12-cell responsive grid (2/3/6 columns), 11 self-drawn SVG icons (no emoji, per UX guidelines).
+- ✅ Case studies — 3-card placeholder section with gradient mock panels (label "PLACEHOLDER" inset so future-me sees the swap-needed). Metric rows with Lighthouse/conv/time KPIs.
+- ✅ Testimonials — bento layout (1.3fr/1fr/1fr, first card spans 2 rows + larger quote font). Hardcoded for now; future migration → DB.
+- ✅ FAQ — native `<details>/<summary>` with custom chevron via border-rotate trick. First item open by default. 6 questions covering timeline, pricing, location, ownership, post-launch, takeovers.
+- ✅ Mega-CTA band — gradient panel with conic-style accent border (mask trick), two CTAs, both magnetic.
+- ✅ Mini lead form contract preserved — endpoint `/contact`, hidden `source=home-mini-form`, CSRF, magnetic submit. **Untouched.**
+
+New JS scenes registered in `motion.js`: `bentoTilt`, `marqueePauseOffscreen`, `processHorizontal`. `data-ar-reveal` handled by `main.js` IntersectionObserver (GSAP-independent fallback so the page is never blank if motion.js fails to load).
 
 ---
 
