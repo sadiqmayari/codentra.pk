@@ -136,4 +136,5 @@ No JS changes — existing motion.js scenes (`magneticCta`, `scrollProgress`) au
 - `[0a5f731]` docs: scaffold Aurora redesign documentation set
 - `[d2005ce]` R0 + R1 — vendor self-host, motion.js + aurora + cursor + lenis, hero magnetic CTAs + counter stats + scroll-progress bar
 - `[aa1cbaa]` R2 — Aurora home sections: marquee, bento services, pin-scroll process, tech grid, case studies (placeholder), testimonials bento, FAQ, mega-CTA
+- `[ffa2063]` R3 — Aurora inner pages: page-hero upgrade, services/about polish, blog bento grid, blog single long-read, contact sticky aside + form polish, animated 404, thanks pulse, legal layout
 
