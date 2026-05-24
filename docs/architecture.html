@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codentra · Architecture Map</title>
+<style>
+  :root{
+    --bg:#0A1C28; --bg-2:#0F2533; --accent:#2A9D8F; --cta:#F4A261;
+    --text:#fff; --muted:rgba(255,255,255,.65); --border:rgba(255,255,255,.10);
+    --surface:rgba(255,255,255,.04);
+    --radius:.75rem; --radius-lg:1.25rem;
+    --mono: ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif}
+  body{
+    background:
+      radial-gradient(ellipse at 10% -10%, rgba(42,157,143,.18), transparent 50%),
+      radial-gradient(ellipse at 110% 110%, rgba(244,162,97,.10), transparent 55%),
+      var(--bg);
+    min-height:100vh;
+  }
+  header{padding:3rem 5vw 2rem;border-bottom:1px solid var(--border)}
+  h1{margin:0 0 .25rem;font-size:clamp(1.6rem,3vw,2.4rem);letter-spacing:-.02em}
+  h1 .dot{display:inline-block;width:.5em;height:.5em;border-radius:50%;background:var(--accent);box-shadow:0 0 18px var(--accent);vertical-align:.15em;margin-right:.4em}
+  .sub{color:var(--muted);font-size:.95rem}
+  nav.toc{position:sticky;top:0;background:rgba(10,28,40,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:.85rem 5vw;z-index:10;display:flex;flex-wrap:wrap;gap:.4rem .75rem}
+  nav.toc a{color:var(--muted);text-decoration:none;font-size:.82rem;padding:.35rem .7rem;border:1px solid var(--border);border-radius:999px;transition:all .2s ease}
+  nav.toc a:hover{color:var(--text);border-color:var(--accent);background:rgba(42,157,143,.1)}
+  main{padding:2rem 5vw 5rem;max-width:1400px;margin:0 auto}
+  section{margin:2.5rem 0;padding:1.75rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);backdrop-filter:blur(8px)}
+  section h2{margin:0 0 1rem;font-size:1.3rem;letter-spacing:-.01em;color:var(--text);display:flex;align-items:center;gap:.5rem}
+  section h2::before{content:"";width:4px;height:1.2em;background:var(--accent);border-radius:2px}
+  section h3{margin:1.5rem 0 .5rem;font-size:1.05rem;color:var(--accent)}
+  .grid{display:grid;gap:1rem}
+  .grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .card{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.1rem;transition:all .25s ease}
+  .card:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 8px 24px -8px rgba(42,157,143,.4)}
+  .card h4{margin:0 0 .35rem;font-size:.95rem}
+  .card p{margin:0;color:var(--muted);font-size:.85rem}
+  .pill{display:inline-block;padding:.15em .55em;border-radius:.4em;font-size:.7rem;font-family:var(--mono);letter-spacing:.03em;text-transform:uppercase}
+  .pill.live{background:rgba(42,157,143,.18);color:#7fd9cb;border:1px solid rgba(42,157,143,.4)}
+  .pill.todo{background:rgba(244,162,97,.15);color:#f4c890;border:1px solid rgba(244,162,97,.4)}
+  .pill.locked{background:rgba(79,93,117,.25);color:#a3afc7;border:1px solid rgba(79,93,117,.5)}
+  .pill.danger{background:rgba(231,111,81,.18);color:#f0a691;border:1px solid rgba(231,111,81,.4)}
+  pre{margin:0;padding:1rem 1.1rem;background:#06131c;border:1px solid var(--border);border-radius:var(--radius);overflow-x:auto;font-family:var(--mono);font-size:.78rem;line-height:1.55;color:#cfe5e1}
+  pre .c{color:#5e7080}
+  pre .k{color:#7fd9cb}
+  pre .v{color:#f4c890}
+  table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:.5rem}
+  th,td{padding:.55rem .7rem;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--accent);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+  td code{font-family:var(--mono);font-size:.78rem;color:#f4c890;background:rgba(244,162,97,.08);padding:.05em .35em;border-radius:.25em}
+  .swatches{display:flex;gap:.5rem;flex-wrap:wrap}
+  .sw{display:flex;align-items:center;gap:.5rem;padding:.4rem .65rem .4rem .4rem;border:1px solid var(--border);border-radius:.5rem;background:rgba(0,0,0,.2)}
+  .sw .chip{width:1.4em;height:1.4em;border-radius:.3em;border:1px solid rgba(255,255,255,.2)}
+  .sw .lbl{font-family:var(--mono);font-size:.75rem}
+  .flow{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+  .flow .step{padding:.4rem .8rem;border:1px solid var(--border);border-radius:.5rem;background:rgba(255,255,255,.03);font-size:.85rem}
+  .flow .arrow{color:var(--accent);font-weight:700}
+  details{border:1px solid var(--border);border-radius:var(--radius);padding:0;margin:.5rem 0;background:rgba(0,0,0,.15)}
+  details[open]{border-color:var(--accent)}
+  summary{padding:.7rem 1rem;cursor:pointer;font-weight:500;list-style:none;display:flex;align-items:center;gap:.5rem}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸";color:var(--accent);transition:transform .2s ease}
+  details[open] summary::before{transform:rotate(90deg)}
+  details > div{padding:0 1rem 1rem 2rem}
+  .legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-bottom:1rem}
+  .legend span{display:inline-flex;align-items:center;gap:.4rem}
+  footer{padding:2rem 5vw;text-align:center;color:var(--muted);font-size:.8rem;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span class="dot"></span>Codentra · Architecture Map</h1>
+  <p class="sub">Living document for the Aurora redesign. PHP + MySQL stack, GSAP + ScrollTrigger motion layer. Open in browser, click sections, read.</p>
+</header>
+
+<nav class="toc">
+  <a href="#stack">Stack</a>
+  <a href="#routes">Routes</a>
+  <a href="#tree">File tree</a>
+  <a href="#flow">Request flow</a>
+  <a href="#design">Design tokens</a>
+  <a href="#motion">Motion layer</a>
+  <a href="#db">Database</a>
+  <a href="#perf">Perf budget</a>
+  <a href="#phases">Phases</a>
+  <a href="#contracts">Locked contracts</a>
+</nav>
+
+<main>
+
+<section id="stack">
+  <h2>Stack at a glance</h2>
+  <div class="legend">
+    <span><span class="pill live">live</span>shipped to prod</span>
+    <span><span class="pill todo">todo</span>part of redesign</span>
+    <span><span class="pill locked">locked</span>do not change</span>
+  </div>
+  <div class="grid grid-3">
+    <div class="card"><h4>PHP 8 · custom MVC <span class="pill live">live</span></h4><p>No framework. Custom Router, Controller, Model in <code>src/Core/</code>.</p></div>
+    <div class="card"><h4>MySQL (InnoDB) <span class="pill live">live</span></h4><p>9 tables, utf8mb4_unicode_ci. PDO + prepared statements only.</p></div>
+    <div class="card"><h4>Apache + .htaccess <span class="pill locked">locked</span></h4><p>Hostinger. Rewrite → compression → expires → headers (order matters).</p></div>
+    <div class="card"><h4>Cloudflare in front <span class="pill live">live</span></h4><p>Purge after every deploy. Use <code>Core\Request::clientIp()</code>.</p></div>
+    <div class="card"><h4>Three.js (hero ambient) <span class="pill live">live</span></h4><p>Deferred past LCP, paused offscreen, paused on hidden. Stays.</p></div>
+    <div class="card"><h4>GSAP 3.13+ ScrollTrigger <span class="pill todo">todo</span></h4><p>Self-hosted, dynamic-imported on <code>window.load</code>. New motion layer.</p></div>
+    <div class="card"><h4>Lenis smooth scroll <span class="pill todo">todo</span></h4><p>Desktop only. ~6KB gz. Gated by prefers-reduced-motion.</p></div>
+    <div class="card"><h4>Ubuntu font (self-hosted) <span class="pill locked">locked</span></h4><p>400 preloaded; 300/500 use <code>font-display: optional</code>.</p></div>
+    <div class="card"><h4>EasyMDE + marked (admin) <span class="pill live">live</span></h4><p>Blog editor. Admin-only. CDN allow-listed in CSP.</p></div>
+  </div>
+</section>
+
+<section id="routes">
+  <h2>Routes</h2>
+
+  <h3>Public · being redesigned</h3>
+  <table>
+    <thead><tr><th>Method</th><th>Path</th><th>Controller</th><th>Redesign phase</th></tr></thead>
+    <tbody>
+      <tr><td>GET</td><td><code>/</code></td><td>HomeController::index</td><td>R1 + R2</td></tr>
+      <tr><td>GET</td><td><code>/services</code></td><td>ServicesController::index</td><td>R3</td></tr>
+      <tr><td>GET</td><td><code>/about</code></td><td>HomeController::about</td><td>R3</td></tr>
+      <tr><td>GET</td><td><code>/blog</code></td><td>BlogController::index</td><td>R3</td></tr>
+      <tr><td>GET</td><td><code>/blog/{slug}</code></td><td>BlogController::show</td><td>R3</td></tr>
+      <tr><td>GET</td><td><code>/contact</code></td><td>ContactController::index</td><td>R3</td></tr>
+      <tr><td>POST</td><td><code>/contact</code></td><td>LeadController::submit <span class="pill locked">locked</span></td><td>untouched</td></tr>
+      <tr><td>GET</td><td><code>/privacy</code></td><td>HomeController::privacy</td><td>R3</td></tr>
+      <tr><td>GET</td><td><code>/terms</code></td><td>HomeController::terms</td><td>R3</td></tr>
+      <tr><td>*</td><td>fallback</td><td>404 view</td><td>R3</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Admin · untouched</h3>
+  <table>
+    <thead><tr><th>Method</th><th>Path</th><th>Controller</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>GET / POST</td><td><code>/admin/login</code></td><td>AuthController</td><td><span class="pill locked">locked</span></td></tr>
+      <tr><td>GET</td><td><code>/admin</code></td><td>DashboardController</td><td><span class="pill locked">locked</span></td></tr>
+      <tr><td>GET / POST</td><td><code>/admin/leads*</code></td><td>LeadsAdminController</td><td><span class="pill locked">locked</span></td></tr>
+      <tr><td>GET / POST</td><td><code>/admin/posts*</code></td><td>PostsController</td><td><span class="pill locked">locked</span></td></tr>
+      <tr><td>GET / POST</td><td><code>/admin/settings</code></td><td>Admin\SettingsController</td><td><span class="pill locked">locked</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="tree">
+  <h2>File tree (post-redesign)</h2>
+  <p class="sub">New files marked with <span class="pill todo" style="font-size:.6rem">new</span>. Untouched directories collapsed.</p>
+<pre><span class="c">/</span>
+├── index.php                       <span class="c"># front controller</span>
+├── .htaccess                       <span class="c"># rewrite + headers (CSP gets updated)</span>
+├── robots.txt                      <span class="c"># public/admin disallow rules</span>
+├── sitemap.xml
+├── <span class="k">config/</span>
+│   ├── database.php
+│   ├── constants.php
+│   └── seo.php                     <span class="c"># meta + JSON-LD render</span>
+├── <span class="k">src/</span>
+│   ├── Core/                       <span class="c"># Router, Controller, Model, PageCache, Request, CSRF</span>
+│   ├── Controllers/                <span class="c"># UNTOUCHED in redesign</span>
+│   ├── Models/                     <span class="c"># UNTOUCHED</span>
+│   └── Middleware/                 <span class="c"># UNTOUCHED</span>
+├── <span class="k">views/</span>
+│   ├── layouts/main.php            <span class="c"># gets motion.js wiring</span>
+│   ├── layouts/admin.php           <span class="c"># UNTOUCHED</span>
+│   ├── partials/
+│   │   ├── header.php              <span class="c"># redesigned nav</span>
+│   │   ├── footer.php              <span class="c"># redesigned</span>
+│   │   └── critical-css.php        <span class="c"># extended ≤5KB</span>
+│   └── pages/
+│       ├── home.php                <span class="c"># R1 + R2 rewrite</span>
+│       ├── services.php            <span class="c"># R3</span>
+│       ├── about.php               <span class="c"># R3</span>
+│       ├── contact.php             <span class="c"># R3</span>
+│       ├── blog/{index,single}.php <span class="c"># R3</span>
+│       ├── privacy.php             <span class="c"># R3</span>
+│       ├── terms.php               <span class="c"># R3</span>
+│       └── errors/404.php          <span class="c"># R3</span>
+├── <span class="k">public/</span>
+│   ├── css/
+│   │   ├── tokens.css              <span class="v">[new — R0]</span>
+│   │   ├── style.css               <span class="c"># rewritten</span>
+│   │   └── animations.css          <span class="c"># expanded</span>
+│   ├── js/
+│   │   ├── main.js                 <span class="c"># trimmed, kept</span>
+│   │   ├── motion.js               <span class="v">[new — R0]</span> <span class="c">GSAP manager</span>
+│   │   ├── lenis.js                <span class="v">[new — R0]</span> <span class="c">smooth scroll</span>
+│   │   ├── cursor.js               <span class="v">[new — R0]</span> <span class="c">custom cursor (desktop)</span>
+│   │   ├── aurora.js               <span class="v">[new — R0]</span> <span class="c">canvas blobs</span>
+│   │   └── three-scene.js          <span class="c"># kept, still deferred</span>
+│   ├── vendor/                     <span class="v">[new — R0]</span>
+│   │   └── gsap/
+│   │       ├── gsap.min.js
+│   │       └── ScrollTrigger.min.js
+│   ├── fonts/                      <span class="c"># UNCHANGED</span>
+│   └── images/                     <span class="c"># add new placeholders</span>
+├── <span class="k">api/v1/</span>                       <span class="c"># UNTOUCHED</span>
+├── <span class="k">cache/pages/</span>                 <span class="c"># file-based 1h TTL</span>
+├── <span class="k">uploads/</span>                     <span class="c"># UNTOUCHED</span>
+├── <span class="k">sql/</span>                         <span class="c"># UNTOUCHED in redesign</span>
+└── <span class="k">docs/</span>                        <span class="v">[new]</span>
+    ├── architecture.html           <span class="c"># this file</span>
+    ├── progress.md
+    ├── errors.md
+    ├── redesign-spec.md
+    ├── motion-inventory.md
+    ├── perf-budget.md
+    └── schema.md
+</pre>
+</section>
+
+<section id="flow">
+  <h2>Request flow (unchanged)</h2>
+  <div class="flow">
+    <span class="step">Browser</span><span class="arrow">→</span>
+    <span class="step">Cloudflare edge</span><span class="arrow">→</span>
+    <span class="step">Apache · .htaccess</span><span class="arrow">→</span>
+    <span class="step">index.php</span><span class="arrow">→</span>
+    <span class="step">Core\Router</span><span class="arrow">→</span>
+    <span class="step">Controller</span><span class="arrow">→</span>
+    <span class="step">Model → PDO</span><span class="arrow">→</span>
+    <span class="step">MySQL</span>
+  </div>
+  <div class="flow">
+    <span class="step">Controller</span><span class="arrow">→</span>
+    <span class="step">view (layouts/main.php)</span><span class="arrow">→</span>
+    <span class="step">seo.php render</span><span class="arrow">→</span>
+    <span class="step">partials + page view</span><span class="arrow">→</span>
+    <span class="step">PageCache (1h)</span><span class="arrow">→</span>
+    <span class="step">response</span>
+  </div>
+  <p class="sub">PageCache key derived from URI via <code>PageCache::keyForUri()</code>. Flushed on settings save, post publish/update, lead admin actions.</p>
+</section>
+
+<section id="design">
+  <h2>Design tokens</h2>
+
+  <h3>Colors (locked)</h3>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#0A1C28"></div><span class="lbl">#0A1C28 bg</span></div>
+    <div class="sw"><div class="chip" style="background:#0F2533"></div><span class="lbl">#0F2533 bg-2</span></div>
+    <div class="sw"><div class="chip" style="background:#2A9D8F"></div><span class="lbl">#2A9D8F accent</span></div>
+    <div class="sw"><div class="chip" style="background:#F4A261"></div><span class="lbl">#F4A261 cta</span></div>
+    <div class="sw"><div class="chip" style="background:#4F5D75"></div><span class="lbl">#4F5D75 secondary</span></div>
+    <div class="sw"><div class="chip" style="background:#fff"></div><span class="lbl">#FFFFFF text</span></div>
+  </div>
+
+  <h3>Aurora gradients</h3>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:linear-gradient(135deg,#2A9D8F,#4F5D75)"></div><span class="lbl">accent → slate</span></div>
+    <div class="sw"><div class="chip" style="background:linear-gradient(135deg,#F4A261,#E76F51)"></div><span class="lbl">gold → coral</span></div>
+    <div class="sw"><div class="chip" style="background:radial-gradient(circle,#2A9D8F40,transparent 70%)"></div><span class="lbl">teal glow</span></div>
+  </div>
+
+  <h3>Type scale (Ubuntu)</h3>
+  <table>
+    <thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td><code>--fs-xs</code></td><td>0.875rem</td><td>captions, fine print</td></tr>
+      <tr><td><code>--fs-base</code></td><td>1rem</td><td>body</td></tr>
+      <tr><td><code>--fs-md</code></td><td>1.25rem</td><td>lede</td></tr>
+      <tr><td><code>--fs-lg</code></td><td>1.5rem</td><td>section subhead</td></tr>
+      <tr><td><code>--fs-xl</code></td><td>2rem</td><td>card heading</td></tr>
+      <tr><td><code>--fs-2xl</code></td><td>2.75rem</td><td>section heading</td></tr>
+      <tr><td><code>--fs-3xl</code></td><td>3.75rem</td><td>hero / display</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Easings + durations</h3>
+  <table>
+    <thead><tr><th>Token</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td><code>--ease-out-quint</code></td><td>cubic-bezier(0.22, 1, 0.36, 1)</td></tr>
+      <tr><td><code>--ease-in-out-cubic</code></td><td>cubic-bezier(0.65, 0, 0.35, 1)</td></tr>
+      <tr><td><code>--dur-fast</code></td><td>180ms</td></tr>
+      <tr><td><code>--dur-base</code></td><td>320ms</td></tr>
+      <tr><td><code>--dur-slow</code></td><td>640ms</td></tr>
+      <tr><td><code>--dur-reveal</code></td><td>900ms</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="motion">
+  <h2>Motion layer</h2>
+  <p class="sub">All scenes registered through <code>public/js/motion.js</code>. Reduced-motion gated. Full catalogue in <code>docs/motion-inventory.md</code>.</p>
+
+  <details open>
+    <summary>Home page scenes (12)</summary>
+    <div>
+      <ul>
+        <li><b>heroReveal</b> — text mask + fade subhead/CTAs (CSS-first paint, GSAP enhances)</li>
+        <li><b>heroAuroraDrift</b> — canvas blobs via rAF</li>
+        <li><b>marqueePauseOffscreen</b> — IO-driven CSS animation pause</li>
+        <li><b>servicesStagger</b> — bento cards in-view</li>
+        <li><b>bentoTilt</b> — pointermove 3D tilt (desktop)</li>
+        <li><b>processHorizontal</b> — pin + scrub (desktop only)</li>
+        <li><b>techStackReveal</b></li>
+        <li><b>caseStudyScrub</b> — pin + scrub image (desktop)</li>
+        <li><b>testimonialsStagger</b></li>
+        <li><b>faqAccordion</b></li>
+        <li><b>megaCtaParallax</b></li>
+        <li><b>counterUp</b></li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Site-wide scenes (5)</summary>
+    <div>
+      <ul>
+        <li><b>pageTransitionOut / pageTransitionIn</b> — link intercept fade-slide</li>
+        <li><b>magneticCta</b> — desktop only</li>
+        <li><b>customCursor</b> — desktop only</li>
+        <li><b>scrollProgress</b> — top bar</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Blog single (2)</summary>
+    <div>
+      <ul>
+        <li><b>readingProgress</b></li>
+        <li><b>tocHighlight</b></li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<section id="db">
+  <h2>Database (no migrations in redesign)</h2>
+  <p class="sub">9 tables. Full reference: <code>docs/schema.md</code>.</p>
+  <table>
+    <thead><tr><th>Table</th><th>Purpose</th><th>Touched by redesign?</th></tr></thead>
+    <tbody>
+      <tr><td><code>users</code></td><td>Admin accounts (Argon2id)</td><td>no</td></tr>
+      <tr><td><code>categories</code></td><td>Blog categories</td><td>no</td></tr>
+      <tr><td><code>posts</code></td><td>Blog posts</td><td>read-only</td></tr>
+      <tr><td><code>leads</code></td><td>Contact form submissions <span class="pill locked">locked contract</span></td><td>no</td></tr>
+      <tr><td><code>lead_history</code></td><td>Append-only lead audit log (mig 002)</td><td>no</td></tr>
+      <tr><td><code>settings</code></td><td>K/V site config, 24 keys (mig 003)</td><td>read-only</td></tr>
+      <tr><td><code>sessions</code></td><td>DB-backed PHP sessions</td><td>no</td></tr>
+      <tr><td><code>rate_limits</code></td><td>Brute-force / form abuse</td><td>no</td></tr>
+      <tr><td><code>remember_tokens</code></td><td>"Remember me" (mig 001)</td><td>no</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="perf">
+  <h2>Performance budget (highlights)</h2>
+  <table>
+    <thead><tr><th>Metric</th><th>Budget</th><th>Hard fail</th></tr></thead>
+    <tbody>
+      <tr><td>LCP mobile</td><td>&lt; 2.0s</td><td>&gt; 2.5s</td></tr>
+      <tr><td>CLS</td><td>&lt; 0.05</td><td>&gt; 0.1</td></tr>
+      <tr><td>INP</td><td>&lt; 200ms</td><td>&gt; 300ms</td></tr>
+      <tr><td>Lighthouse mobile (all 4)</td><td>≥ 90</td><td>&lt; 85</td></tr>
+      <tr><td>Critical CSS</td><td>≤ 5KB</td><td>&gt; 6KB</td></tr>
+      <tr><td>Home JS pre-LCP</td><td>≤ 10KB gz</td><td>&gt; 15KB gz</td></tr>
+      <tr><td>Home JS total</td><td>≤ 90KB gz</td><td>&gt; 110KB gz</td></tr>
+    </tbody>
+  </table>
+  <p class="sub">Full rules: <code>docs/perf-budget.md</code>.</p>
+</section>
+
+<section id="phases">
+  <h2>Phases</h2>
+  <div class="grid grid-2">
+    <div class="card"><h4>R0 · Foundation <span class="pill todo">next</span></h4><p>Self-host GSAP/ScrollTrigger/Lenis, design tokens CSS, motion.js manager, CSP update.</p></div>
+    <div class="card"><h4>R1 · Hero v2 <span class="pill todo">queued</span></h4><p>Aurora canvas, text-mask reveal, magnetic CTAs.</p></div>
+    <div class="card"><h4>R2 · Home sections <span class="pill todo">queued</span></h4><p>Marquee, bento services, pin-scroll process, tech stack, case studies (placeholder), testimonials, FAQ, mega-CTA.</p></div>
+    <div class="card"><h4>R3 · Inner pages <span class="pill todo">queued</span></h4><p>Services, About, Blog index + single, Contact, Privacy, Terms, 404.</p></div>
+    <div class="card"><h4>R4 · Components <span class="pill todo">queued</span></h4><p>Button + card variants, animated counter, accordion, marquee, page transition shell.</p></div>
+    <div class="card"><h4>R5 · Motion polish <span class="pill todo">queued</span></h4><p>Page transitions, custom cursor, reduced-motion audit.</p></div>
+    <div class="card"><h4>R6 · Perf + a11y <span class="pill todo">queued</span></h4><p>Lighthouse, axe, contrast, keyboard, mobile audit.</p></div>
+  </div>
+  <p class="sub" style="margin-top:1rem">Live status: <code>docs/progress.md</code>.</p>
+</section>
+
+<section id="contracts">
+  <h2>Locked contracts — do not break</h2>
+  <div class="grid grid-2">
+    <div class="card"><h4><span class="pill danger">danger</span> Lead capture</h4><p>Single endpoint <code>POST /contact</code> → <code>LeadController::submit</code>. Both home mini-form and full contact form use this. <code>source</code> field distinguishes. Honeypot stays silent.</p></div>
+    <div class="card"><h4><span class="pill danger">danger</span> Color palette</h4><p>The 5 brand tokens in <code>CLAUDE.md</code> Design System block. Aurora redesign uses derived gradients, never new base colors.</p></div>
+    <div class="card"><h4><span class="pill danger">danger</span> Three.js deferral</h4><p>Stays as the ambient hero layer. Never imported synchronously, never blocks LCP. Phase 3.5 architecture preserved.</p></div>
+    <div class="card"><h4><span class="pill danger">danger</span> Critical CSS ≤ 5KB</h4><p>Inlined in <code>views/partials/critical-css.php</code>. Don't dump full styles into it.</p></div>
+    <div class="card"><h4><span class="pill danger">danger</span> .htaccess block order</h4><p>Rewrite → compression → expires → headers. Required security headers (HSTS, X-Frame, X-Content-Type, Referrer, Permissions) stay.</p></div>
+    <div class="card"><h4><span class="pill danger">danger</span> Admin surface untouched</h4><p>All <code>/admin/*</code> views, controllers, and JS stay as Phase 6–10. Risk &gt; reward.</p></div>
+    <div class="card"><h4><span class="pill danger">danger</span> Cache busting</h4><p>Every same-origin static asset uses <code>?v=&lt;filemtime&gt;</code>. Don't remove the version param.</p></div>
+    <div class="card"><h4><span class="pill danger">danger</span> Cloudflare purge</h4><p>After every deploy that touches HTML / CSS / JS / CSP. Otherwise edge serves stale.</p></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Codentra · Aurora Redesign · started 2026-05-24 · open the markdown sidekicks in <code>docs/</code> for living detail.
+</footer>
+
+</body>
+</html>
