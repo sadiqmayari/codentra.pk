@@ -35,5 +35,19 @@ These already bit on the pre-redesign site and will bite again if forgotten:
 
 ## Incidents
 
-_(append new entries here)_
+### 2026-05-24 — Scroll-linked motion jitters; hero "flickers" on load
+**Symptom:** During scroll, the progress bar / parallax / pin-scroll-process all appeared to jitter. Separately, the hero (badge / title / sub / CTAs / stats) visibly settled, then ~1.5 s later dropped slightly and re-animated — a clear "double reveal."
+**Where:** `public/js/lenis.js`, `public/js/motion.js` (`heroEnhance`, `bentoTilt`, `magneticCta`)
+**Root causes (three, compounding):**
+1. **Lenis driven by two raf sources.** `lenis.js` ran both a manual `requestAnimationFrame(raf)` loop AND `gsap.ticker.add(time => lenis.raf(time*1000))`. Lenis advanced twice per frame, so its reported scroll position updated erratically. Every `ScrollTrigger` scrub that fed off it (`scrollProgress`, `heroStatParallax`, `processHorizontal`, mega-CTA parallax) inherited the jitter.
+2. **`heroEnhance` fought `data-reveal`.** main.js's IntersectionObserver was already animating `[data-reveal]` hero children from `opacity:0 / y:24px` → settled via CSS transition. ~1.5 s later (after `window.load → requestIdleCallback`), `motion.js` would run `gsap.fromTo(hero element, { y:12, opacity:0.85 }, { y:0, opacity:1 })` on the same nodes — forcibly putting them back to a partial-hidden state and re-animating. User-visible drop-and-rebound flicker.
+3. **`bentoTilt` + `magneticCta` spawned a fresh `gsap.to()` on every `pointermove`** (~100 Hz). Wasteful and stutter-prone on lower-end CPUs.
+
+**Fix (`[next-sha]`):**
+- `lenis.js` rewritten — single raf driver. Prefers `gsap.ticker` (unified timing with motion scenes); falls back to manual raf only if GSAP fails to load within 3 s. Calls `ScrollTrigger.refresh()` once after attaching.
+- `motion.js`: removed `heroEnhance` timeline entirely (CSS data-reveal is sufficient). Kept the stat parallax as a new lightweight `heroStatParallax` scene — scroll-only, doesn't touch initial reveal.
+- `motion.js`: `bentoTilt` + `magneticCta` now use `gsap.quickTo` cached setters + rAF-batched flush — at most one update per frame regardless of input rate.
+
+**Prevention:** Document the single-raf-driver rule in `docs/motion-inventory.md`. Any future Lenis tweak must NOT add a second driver. For pointermove-driven motion, use `quickTo` + rAF batching as the standard pattern.
+
 

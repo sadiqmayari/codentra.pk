@@ -6,6 +6,14 @@
 
 ---
 
+## Rules (read before adding scenes)
+
+1. **One raf driver for Lenis.** Lenis must be advanced by exactly one source per frame — `gsap.ticker` when GSAP is loaded, manual `requestAnimationFrame` only as a fallback. Calling `lenis.raf()` from both produces double-advance and jitters every scroll-linked scene.
+2. **Don't fight `data-reveal`.** Elements that are revealed by main.js's IntersectionObserver (`[data-reveal]`, `[data-ar-reveal]`) already animate to their final state. Adding a GSAP `fromTo` on the same node later causes a visible drop-and-rebound. Use GSAP only for *additional* effects (parallax, scrub, pin) that don't touch the initial reveal.
+3. **Pointermove → `quickTo` + rAF batch.** Never create a fresh `gsap.to()` per `pointermove`/`mousemove` event. Use `gsap.quickTo` cached setters and flush at most once per `requestAnimationFrame`.
+
+---
+
 ## Registration pattern (reference)
 
 ```js

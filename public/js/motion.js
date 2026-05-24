@@ -97,90 +97,114 @@
         var strength = 0.35;
 
         els.forEach(function (el) {
-          var bounds;
-          var onEnter = function () { bounds = el.getBoundingClientRect(); };
-          var onMove = function (e) {
-            if (!bounds) bounds = el.getBoundingClientRect();
+          // Cached setters — one tween per axis, no per-event tween churn.
+          var setX = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power3.out' });
+          var setY = gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3.out' });
+          var bounds = null;
+          var queued = false;
+          var lastX = 0, lastY = 0;
+
+          var flush = function () {
+            queued = false;
+            if (!bounds) return;
             var cx = bounds.left + bounds.width / 2;
             var cy = bounds.top + bounds.height / 2;
-            var dx = (e.clientX - cx) * strength;
-            var dy = (e.clientY - cy) * strength;
-            gsap.to(el, { x: dx, y: dy, duration: 0.4, ease: 'power3.out' });
+            setX((lastX - cx) * strength);
+            setY((lastY - cy) * strength);
           };
-          var onLeave = function () {
-            gsap.to(el, { x: 0, y: 0, duration: 0.55, ease: 'elastic.out(1, 0.4)' });
+
+          el.addEventListener('pointerenter', function () {
+            bounds = el.getBoundingClientRect();
+          });
+          el.addEventListener('pointermove', function (e) {
+            lastX = e.clientX; lastY = e.clientY;
+            if (!queued) {
+              queued = true;
+              requestAnimationFrame(flush);
+            }
+          });
+          el.addEventListener('pointerleave', function () {
+            // Elastic snap-back via a one-shot gsap.to (allowed — fires once on leave).
+            gsap.to(el, { x: 0, y: 0, duration: 0.55, ease: 'elastic.out(1, 0.4)', overwrite: 'auto' });
             bounds = null;
-          };
-          el.addEventListener('pointerenter', onEnter);
-          el.addEventListener('pointermove', onMove);
-          el.addEventListener('pointerleave', onLeave);
+          });
         });
       },
 
-      // R1 — hero ────────────────────────────────────────────────────────
-      heroEnhance: function () {
-        var hero = document.querySelector('.hero');
+      // R1/R3.1 — hero stat parallax ONLY ──────────────────────────────
+      // (Previous heroEnhance fromTo timeline was removed: main.js IO
+      //  already animates [data-reveal] elements via CSS transition. The
+      //  GSAP layer was running ~1.5s later and forcibly re-animating the
+      //  already-settled hero, causing visible drop-and-rebound flicker.)
+      heroStatParallax: function () {
+        if (mobile) return;
+        var hero  = document.querySelector('.hero');
         if (!hero) return;
-
-        // Already-visible elements: enhance with a subtle "settle" lift.
-        // Hero text is painted by CSS for LCP-safety; we add a refinement
-        // pass that the user perceives as polish, not a flash.
-        var badge = hero.querySelector('.hero__badge');
-        var title = hero.querySelector('.hero__title');
-        var sub   = hero.querySelector('.hero__sub');
-        var cta   = hero.querySelector('.hero__cta');
         var stats = hero.querySelectorAll('.hero__stat');
+        if (!stats.length) return;
 
-        var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-        if (badge) tl.fromTo(badge, { y: 12, opacity: 0.85 }, { y: 0, opacity: 1, duration: 0.5 }, 0);
-        if (title) tl.fromTo(title, { y: 14, opacity: 0.92 }, { y: 0, opacity: 1, duration: 0.7 }, 0.05);
-        if (sub)   tl.fromTo(sub,   { y: 10, opacity: 0.9 },  { y: 0, opacity: 1, duration: 0.55 }, 0.15);
-        if (cta)   tl.fromTo(cta,   { y: 10, opacity: 0.9 },  { y: 0, opacity: 1, duration: 0.5 }, 0.25);
-        if (stats.length) tl.fromTo(stats, { y: 14, opacity: 0.85 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.08 }, 0.30);
-
-        // Subtle parallax on stats while scrolling out of hero.
-        if (stats.length && !mobile) {
-          gsap.to(stats, {
-            y: -20,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: hero,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: 0.4,
-            },
-          });
-        }
+        gsap.to(stats, {
+          y: -20,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: hero,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.4,
+          },
+        });
       },
 
       // (data-ar-reveal handled by main.js IO — GSAP-independent fallback.)
 
-      // R2 — services bento 3D tilt ─────────────────────────────────────
+      // R2 — services bento 3D tilt (rAF-throttled, R3.1 fix) ──────────
+      // Previous version spawned a fresh gsap.to() on every pointermove
+      // (~100Hz). Now we batch updates per animation frame and use
+      // gsap.quickTo for fast cached setters — no per-event tween creation.
       bentoTilt: function () {
         if (touch || mobile) return;
         var cards = document.querySelectorAll('[data-tilt]');
         if (!cards.length) return;
         var max = 8; // max tilt degrees
+
         cards.forEach(function (card) {
-          var rect;
-          var enter = function () { rect = card.getBoundingClientRect(); };
-          var move = function (e) {
-            if (!rect) rect = card.getBoundingClientRect();
-            var px = (e.clientX - rect.left) / rect.width;
-            var py = (e.clientY - rect.top)  / rect.height;
+          // Cached setters: faster than gsap.to(...) per event.
+          var setRX = gsap.quickTo(card, 'rotateX', { duration: 0.4, ease: 'power3.out' });
+          var setRY = gsap.quickTo(card, 'rotateY', { duration: 0.4, ease: 'power3.out' });
+          // Perspective only needs to be set once.
+          gsap.set(card, { transformPerspective: 800, transformStyle: 'preserve-3d' });
+
+          var rect = null;
+          var queued = false;
+          var lastX = 0, lastY = 0;
+
+          var flush = function () {
+            queued = false;
+            if (!rect) return;
+            var px = (lastX - rect.left) / rect.width;
+            var py = (lastY - rect.top)  / rect.height;
             var rx = (py - 0.5) * -2 * max;
             var ry = (px - 0.5) *  2 * max;
             card.style.setProperty('--mx', (px * 100) + '%');
             card.style.setProperty('--my', (py * 100) + '%');
-            gsap.to(card, { rotateX: rx, rotateY: ry, transformPerspective: 800, duration: 0.4, ease: 'power3.out' });
+            setRX(rx);
+            setRY(ry);
           };
-          var leave = function () {
-            gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.6, ease: 'power3.out' });
+
+          card.addEventListener('pointerenter', function () {
+            rect = card.getBoundingClientRect();
+          });
+          card.addEventListener('pointermove', function (e) {
+            lastX = e.clientX; lastY = e.clientY;
+            if (!queued) {
+              queued = true;
+              requestAnimationFrame(flush);
+            }
+          });
+          card.addEventListener('pointerleave', function () {
+            setRX(0); setRY(0);
             rect = null;
-          };
-          card.addEventListener('pointerenter', enter);
-          card.addEventListener('pointermove',  move);
-          card.addEventListener('pointerleave', leave);
+          });
         });
       },
 
