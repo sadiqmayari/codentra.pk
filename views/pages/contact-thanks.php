@@ -36,9 +36,9 @@ $serviceLabel = $service ? ucwords(str_replace('-', ' ', $service)) : null;
     </p>
 
     <ul class="thanks__next" data-reveal data-reveal-delay="300">
-      <li><a class="btn btn--cta"   href="/">Back to home</a></li>
-      <li><a class="btn btn--ghost" href="/services">Explore services</a></li>
-      <li><a class="btn btn--ghost" href="/blog">Read the blog</a></li>
+      <li><a class="btn btn--cta"   href="/" data-magnetic>Back to home</a></li>
+      <li><a class="btn btn--ghost" href="/services" data-magnetic>Explore services</a></li>
+      <li><a class="btn btn--ghost" href="/blog" data-magnetic>Read the blog</a></li>
     </ul>
 
     <p class="thanks__small">

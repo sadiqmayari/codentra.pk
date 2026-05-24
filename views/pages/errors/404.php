@@ -6,10 +6,10 @@
       The link may be broken, or the page may have moved. Try one of these instead:
     </p>
     <ul class="error-page__links">
-      <li><a class="btn btn--cta"   href="/">Back to home</a></li>
-      <li><a class="btn btn--ghost" href="/services">See services</a></li>
-      <li><a class="btn btn--ghost" href="/blog">Read the blog</a></li>
-      <li><a class="btn btn--ghost" href="/contact">Get in touch</a></li>
+      <li><a class="btn btn--cta"   href="/" data-magnetic>Back to home</a></li>
+      <li><a class="btn btn--ghost" href="/services" data-magnetic>See services</a></li>
+      <li><a class="btn btn--ghost" href="/blog" data-magnetic>Read the blog</a></li>
+      <li><a class="btn btn--ghost" href="/contact" data-magnetic>Get in touch</a></li>
     </ul>
   </div>
 </section>

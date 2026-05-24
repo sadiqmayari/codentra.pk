@@ -49,7 +49,7 @@
             <?php endforeach; ?>
           </ul>
 
-          <a class="btn btn--primary service-block__cta" href="/contact?service=<?= urlencode($svc['anchor']) ?>">
+          <a class="btn btn--primary service-block__cta" href="/contact?service=<?= urlencode($svc['anchor']) ?>" data-magnetic>
             Discuss a <?= htmlspecialchars($svc['title']) ?> project
           </a>
         </div>
@@ -68,8 +68,8 @@
         <p class="section__lead">Tell us your goal in one sentence — we'll point you to the right starting point.</p>
       </div>
       <div class="lead-cta__copy" style="display:flex; gap:1rem; flex-wrap:wrap; align-items:center;">
-        <a class="btn btn--cta" href="/contact">Start a conversation</a>
-        <a class="btn btn--ghost" href="tel:<?= htmlspecialchars(preg_replace('/\s+/', '', SITE_PHONE)) ?>">Call <?= htmlspecialchars(SITE_PHONE) ?></a>
+        <a class="btn btn--cta" href="/contact" data-magnetic>Start a conversation</a>
+        <a class="btn btn--ghost" href="tel:<?= htmlspecialchars(preg_replace('/\s+/', '', SITE_PHONE)) ?>" data-magnetic>Call <?= htmlspecialchars(SITE_PHONE) ?></a>
       </div>
     </div>
   </div>

@@ -91,8 +91,8 @@
         <p class="section__lead">We take on a small number of new projects each quarter. Get on the list.</p>
       </div>
       <div class="lead-cta__copy" style="display:flex; gap:1rem; flex-wrap:wrap; align-items:center;">
-        <a class="btn btn--cta" href="/contact">Start a project</a>
-        <a class="btn btn--ghost" href="/services">See services</a>
+        <a class="btn btn--cta" href="/contact" data-magnetic>Start a project</a>
+        <a class="btn btn--ghost" href="/services" data-magnetic>See services</a>
       </div>
     </div>
   </div>

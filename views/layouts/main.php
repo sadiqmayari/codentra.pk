@@ -6,14 +6,16 @@
 $cssVer     = @filemtime(PUBLIC_PATH . '/css/style.css')           ?: time();
 $tokensVer  = @filemtime(PUBLIC_PATH . '/css/tokens.css')          ?: time();
 $arSecVer   = @filemtime(PUBLIC_PATH . '/css/aurora-sections.css') ?: time();
+$arPgVer    = @filemtime(PUBLIC_PATH . '/css/aurora-pages.css')    ?: time();
 $jsVer      = @filemtime(PUBLIC_PATH . '/js/main.js')              ?: time();
 $motionVer  = @filemtime(PUBLIC_PATH . '/js/motion.js')            ?: time();
 $cssHref    = '/public/css/style.css?v=' . $cssVer;
 $tokensHref = '/public/css/tokens.css?v=' . $tokensVer;
 $arSecHref  = '/public/css/aurora-sections.css?v=' . $arSecVer;
+$arPgHref   = '/public/css/aurora-pages.css?v=' . $arPgVer;
 $jsHref     = '/public/js/main.js?v=' . $jsVer;
 $motionHref = '/public/js/motion.js?v=' . $motionVer;
-$assetVer   = max($cssVer, $tokensVer, $arSecVer, $jsVer, $motionVer);
+$assetVer   = max($cssVer, $tokensVer, $arSecVer, $arPgVer, $jsVer, $motionVer);
 $isHome = ($_SERVER['REQUEST_URI'] ?? '/') === '/' || ($_SERVER['REQUEST_URI'] ?? '/') === '';
 ?>
 <!DOCTYPE html>
@@ -55,6 +57,9 @@ $isHome = ($_SERVER['REQUEST_URI'] ?? '/') === '/' || ($_SERVER['REQUEST_URI'] ?
 
   <link rel="preload" href="<?= $arSecHref ?>" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="<?= $arSecHref ?>"></noscript>
+
+  <link rel="preload" href="<?= $arPgHref ?>" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="<?= $arPgHref ?>"></noscript>
 </head>
 <body class="<?= $isHome ? 'is-home' : '' ?>">
 

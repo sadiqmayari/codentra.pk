@@ -68,15 +68,22 @@ New JS scenes registered in `motion.js`: `bentoTilt`, `marqueePauseOffscreen`, `
 
 ---
 
-## R3 — Inner pages
+## R3 — Inner pages ✅
 
-- ⬜ `/services` — full service breakdown with sticky side nav
-- ⬜ `/about` — story, mission, values, team placeholder
-- ⬜ `/blog` (index) — bento card layout
-- ⬜ `/blog/{slug}` — long-read layout, reading progress bar, scroll-mapped TOC
-- ⬜ `/contact` — split layout, animated form labels, success-state choreography
-- ⬜ `/privacy`, `/terms` — typography-first layouts
-- ⬜ `/404` — animated error scene
+Strategy: minimum-invasive. New `public/css/aurora-pages.css` layers Aurora upgrades on top of the existing class names (`.page-hero`, `.service-block`, `.blog-card`, `.contact__grid`, `.legal`, `.error-page`, `.thanks`) so views barely change. The visible content contracts (controllers, lead form, CSRF, source field) are all untouched.
+
+- ✅ `/services` — `.page-hero` upgraded (aurora gradients + centered ≤920px), `.service-block__col` now glass cards with backdrop blur, `.tech-chip` accent-tinted, all CTAs `data-magnetic`. Alternating-block bg via `.service-block--alt` radial.
+- ✅ `/about` — `.page-hero` upgraded, `.story__mission` aurora panel, `.value-card` gets a conic-style border that lights up on hover. CTAs magnetic.
+- ✅ `/blog` (index) — `.blog-grid` becomes a 1/2/3-col responsive bento. **First card spans 2x2** when there are ≥4 posts (auto-detected via `:nth-last-child(n+4)` selector). Cards use glass + lift + image-scale on hover.
+- ✅ `/blog/{slug}` — `.blog-post__hero` slimmed to ≤820px column, larger title. `.prose` rebuilt: 1.75 line-height, accent border-left blockquotes, monospace inline code, dark code blocks, h2/h3 `scroll-margin-top: 100px` for fragment links. Reading-progress bar uses the site-wide `.ar-scroll-progress` (overridden to 3px tall inside blog post). CTAs magnetic.
+- ✅ `/contact` — `.contact__grid` becomes 1fr/1.6fr on desktop, `.contact__aside` is **sticky** at `top: 100px`. Form inputs restyled to dark glass with teal focus ring + 3px focus halo. Submit magnetic.
+- ✅ `/privacy`, `/terms` — `.legal__body` capped at 780px, h2 anchors get scroll-margin offset for the fixed header, accent border-bottom on links.
+- ✅ `/404` — gradient-text "404" with periodic glitch animation (7s loop, RGB-style offset jolt at the 48–49% mark), aurora background blobs. All link-buttons magnetic.
+- ✅ `/contact-thanks` — `.thanks__icon` pulses outward in two rings (concentric `box-shadow` keyframes) on a 2.4s loop. Reduced-motion gated.
+
+All reduced-motion fallbacks: `.error-page__code` animation disabled, `.thanks__icon` pulse disabled, `.tech-chip` and `.value-card` hover transitions still resolve to static states.
+
+No JS changes — existing motion.js scenes (`magneticCta`, `scrollProgress`) automatically pick up the new `data-magnetic` CTAs across every inner page.
 
 ---
 

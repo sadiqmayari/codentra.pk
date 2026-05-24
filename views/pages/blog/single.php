@@ -48,8 +48,8 @@ $publishedAt = $post['published_at'] ?? $post['created_at'];
   </div>
 
   <footer class="container blog-post__footer">
-    <a class="btn btn--ghost" href="/blog">&larr; Back to all articles</a>
-    <a class="btn btn--cta" href="/contact">Talk to us about a project</a>
+    <a class="btn btn--ghost" href="/blog" data-magnetic>&larr; Back to all articles</a>
+    <a class="btn btn--cta" href="/contact" data-magnetic>Talk to us about a project</a>
   </footer>
 
 </article>

@@ -167,7 +167,7 @@ $err = fn(string $f) => isset($errors[$f]) ? '<span class="form-field__error">' 
         </label>
 
         <div class="contact-form__actions">
-          <button type="submit" class="btn btn--cta">Send message</button>
+          <button type="submit" class="btn btn--cta" data-magnetic>Send message</button>
           <p class="contact-form__legal">
             By sending this form, you agree to our
             <a href="/privacy">privacy policy</a>.
