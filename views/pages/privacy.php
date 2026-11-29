@@ -14,6 +14,15 @@
   <div class="container">
     <article class="prose legal__body">
 
+      <aside class="glass codesapp-legal-note">
+        <p>
+          <strong>Using CodesApp?</strong> This page covers the codentra.pk website. The CodesApp
+          platform (apps.codentra.pk) — including WhatsApp, Facebook and Instagram data — has its own
+          <a href="<?= htmlspecialchars(\Core\CodesApp::baseUrl() . '/privacy') ?>">CodesApp privacy policy</a>
+          and <a href="<?= htmlspecialchars(\Core\CodesApp::baseUrl() . '/data-deletion') ?>">data deletion instructions</a>.
+        </p>
+      </aside>
+
       <h2>1. Who we are</h2>
       <p>
         Codentra (&quot;we&quot;, &quot;us&quot;, &quot;our&quot;) is a web development and

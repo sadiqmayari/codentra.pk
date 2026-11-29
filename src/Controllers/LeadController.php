@@ -64,10 +64,13 @@ class LeadController extends \Core\Controller
         }
 
         // ── 5. Persist (DB is the canonical record) ────────────────────────────
+        // CodesApp enquiries keep service 'other' (DB enum) and are marked by source.
+        $isCodesApp = $input['service'] === 'codesapp';
+        $toSave     = $isCodesApp ? ['service' => 'other', 'source' => 'codesapp'] + $input : $input;
         $leadId = null;
         try {
             $lead   = new \Models\Lead();
-            $leadId = $lead->submit($input);
+            $leadId = $lead->submit($toSave);
             error_log("[LEAD] saved id={$leadId} source={$input['source']} email={$input['email']} ip=" . \Core\Request::clientIp());
         } catch (\Throwable $e) {
             error_log(
@@ -90,6 +93,9 @@ class LeadController extends \Core\Controller
         error_log("[LEAD] pre-mail-call id={$leadId}");
         $emailOk = $this->sendNotificationEmail($leadId, $input);
         error_log("[LEAD] post-mail-call id={$leadId} email_ok=" . ($emailOk ? '1' : '0'));
+
+        // ── 6b. Copy into Codentra's own CodesApp inbox (best-effort, signed) ─
+        \Core\CodesApp::pushLead((int) $leadId, $input);
 
         // ── 7. Done — rotate CSRF and redirect to thanks page ──────────────────
         \Core\Csrf::rotate();
@@ -139,7 +145,7 @@ class LeadController extends \Core\Controller
             $errors['company'] = 'Company name is too long.';
         }
 
-        if ($input['service'] !== '' && !in_array($input['service'], \Models\Lead::SERVICES, true)) {
+        if ($input['service'] !== '' && !in_array($input['service'], \Models\Lead::FORM_SERVICES, true)) {
             $errors['service'] = 'Please choose one of the listed services.';
         }
 

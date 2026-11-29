@@ -131,6 +131,7 @@ $err = fn(string $f) => isset($errors[$f]) ? '<span class="form-field__error">' 
             <span class="form-field__label">Service</span>
             <select name="service">
               <option value="">— choose one —</option>
+              <option value="codesapp"       <?= $preselectedService === 'codesapp'       ? 'selected' : '' ?>>WhatsApp CRM (CodesApp)</option>
               <option value="web-dev"        <?= $preselectedService === 'web-dev'        ? 'selected' : '' ?>>Web Development</option>
               <option value="shopify"        <?= $preselectedService === 'shopify'        ? 'selected' : '' ?>>Shopify</option>
               <option value="ecommerce-mgmt" <?= $preselectedService === 'ecommerce-mgmt' || $preselectedService === 'ecommerce' ? 'selected' : '' ?>>E-commerce Management</option>

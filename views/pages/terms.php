@@ -14,6 +14,13 @@
   <div class="container">
     <article class="prose legal__body">
 
+      <aside class="glass codesapp-legal-note">
+        <p>
+          <strong>Using CodesApp?</strong> The CodesApp platform (apps.codentra.pk) is covered by the
+          <a href="<?= htmlspecialchars(\Core\CodesApp::baseUrl() . '/terms') ?>">CodesApp terms of service</a>.
+        </p>
+      </aside>
+
       <h2>1. Agreement</h2>
       <p>
         These Terms of Service (&quot;Terms&quot;) govern your use of

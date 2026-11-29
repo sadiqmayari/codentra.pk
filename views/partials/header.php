@@ -3,6 +3,7 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $navLinks = [
   ['href' => '/',         'label' => 'Home'],
   ['href' => '/services', 'label' => 'Services'],
+  ['href' => '/codesapp', 'label' => 'CodesApp'],
   ['href' => '/about',    'label' => 'About'],
   ['href' => '/blog',     'label' => 'Blog'],
   ['href' => '/contact',  'label' => 'Contact'],
@@ -48,6 +49,9 @@ $brandRestHeader  = mb_substr($brandTitleHeader, 1);
             </a>
           </li>
         <?php endforeach; ?>
+        <li class="primary-nav__item">
+          <a class="primary-nav__link" href="<?= htmlspecialchars(\Core\CodesApp::baseUrl() . '/login') ?>">CodesApp login</a>
+        </li>
         <li class="primary-nav__item primary-nav__item--cta">
           <a class="btn btn--cta" href="/contact">Get Started</a>
         </li>

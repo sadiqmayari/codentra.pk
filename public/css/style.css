@@ -2650,3 +2650,32 @@ body.admin-drawer-open .admin-sidebar { transform: translateX(0); }
     animation: none !important;
   }
 }
+
+
+/* ── CodesApp product page (/codesapp) ───────────────────────────────────── */
+.codesapp-hero__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+.codesapp-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+.codesapp-card { padding: 1.5rem; border-radius: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.codesapp-card p { margin: 0; color: var(--clr-muted); line-height: 1.6; }
+.codesapp-card__title { margin: 0; font-size: 1.25rem; }
+.codesapp-note { color: var(--clr-muted); font-size: 0.95rem; margin: 0.5rem 0 0; }
+.codesapp-plan { position: relative; }
+.codesapp-plan.is-highlighted { border-color: var(--clr-accent); box-shadow: var(--shadow-glow, 0 0 0 1px var(--clr-accent)); }
+.codesapp-plan__badge {
+  position: absolute; top: -0.75rem; left: 1.5rem;
+  background: var(--clr-accent); color: #fff; font-size: 0.8rem; font-weight: 700;
+  padding: 0.2rem 0.7rem; border-radius: 999px;
+}
+.codesapp-plan__price { font-size: 2rem; font-weight: 700; color: var(--clr-text) !important; margin-top: 0.5rem !important; }
+.codesapp-plan__price span { font-size: 1rem; font-weight: 400; color: var(--clr-muted); }
+.codesapp-plan__list { list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+.codesapp-plan__list li { padding-left: 1.4rem; position: relative; color: var(--clr-text); }
+.codesapp-plan__list li::before { content: "✓"; position: absolute; left: 0; color: var(--clr-accent); font-weight: 700; }
+.codesapp-plan__cta { margin-top: auto; justify-content: center; }
+.codesapp-empty, .codesapp-demo { align-items: flex-start; }
+.codesapp-demo { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.25rem; }
+.codesapp-legal-note { padding: 1rem 1.25rem; border-radius: 0.75rem; margin-bottom: 2rem; }

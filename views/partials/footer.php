@@ -64,6 +64,8 @@ $brandRest  = mb_substr($brandName, 1);
           <li><a href="/services#shopify">Shopify</a></li>
           <li><a href="/services#ecommerce">E-commerce Management</a></li>
           <li><a href="/services#automation">Business Automation</a></li>
+          <li><a href="/codesapp">CodesApp — WhatsApp CRM</a></li>
+          <li><a href="<?= htmlspecialchars(\Core\CodesApp::baseUrl() . '/login') ?>">CodesApp login</a></li>
         </ul>
       </div>
 

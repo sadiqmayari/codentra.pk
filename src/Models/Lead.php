@@ -8,6 +8,8 @@ class Lead extends \Core\Model
     protected string $table = 'leads';
 
     public const SERVICES = ['web-dev', 'shopify', 'ecommerce-mgmt', 'automation', 'other'];
+    /** Accepted from the form. 'codesapp' is stored as service 'other' + source 'codesapp' (DB enum unchanged). */
+    public const FORM_SERVICES = ['codesapp', 'web-dev', 'shopify', 'ecommerce-mgmt', 'automation', 'other'];
     public const STATUSES = ['new', 'contacted', 'qualified', 'converted', 'lost'];
 
     // ── Public form submission ────────────────────────────────────────────────

@@ -72,6 +72,7 @@ $router = new \Core\Router();
 // ── Routes ────────────────────────────────────────────────────────────────────
 $router->get('/',            [\Controllers\HomeController::class,     'index']);
 $router->get('/services',    [\Controllers\ServicesController::class, 'index']);
+$router->get('/codesapp',    [\Controllers\CodesAppController::class, 'index']);
 $router->get('/about',       [\Controllers\AboutController::class,    'index']);
 $router->get('/blog',        [\Controllers\BlogController::class,     'index']);
 $router->get('/blog/{slug}', [\Controllers\BlogController::class,     'single']);

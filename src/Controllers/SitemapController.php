@@ -37,6 +37,7 @@ class SitemapController extends \Core\Controller
         $statics = [
             ['/',          'home.php',           '1.0', 'weekly'],
             ['/services',  'services.php',       '0.9', 'monthly'],
+            ['/codesapp',  'codesapp.php',       '0.9', 'monthly'],
             ['/about',     'about.php',          '0.8', 'monthly'],
             ['/blog',      'blog/index.php',     '0.8', 'daily'],
             ['/contact',   'contact.php',        '0.7', 'monthly'],
