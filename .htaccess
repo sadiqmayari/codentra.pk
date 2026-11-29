@@ -10,6 +10,12 @@
     RewriteRule ^cache/                 - [F,L]
     RewriteRule ^sql/                   - [F,L]
     RewriteRule ^tools/                 - [F,L]
+    RewriteRule ^docs/                  - [F,L]
+    RewriteRule ^storage/               - [F,L]
+    RewriteRule ^\.git                  - [F,L]
+    # Archives, databases and internal project docs left in the web root
+    RewriteRule \.(zip|tar|gz|sql|db|sqlite|bak|log)$ - [F,L,NC]
+    RewriteRule ^(CLAUDE|BUILD_PROMPTS|DEPLOYMENT|PROJECT_BRIEF|README)\.md$ - [F,L,NC]
 
     # Allow direct access to real files/dirs (CSS, JS, fonts, images)
     RewriteCond %{REQUEST_FILENAME} -f [OR]
