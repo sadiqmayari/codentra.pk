@@ -25,6 +25,7 @@ $isHome = ($_SERVER['REQUEST_URI'] ?? '/') === '/' || ($_SERVER['REQUEST_URI'] ?
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0A1C28">
   <meta name="format-detection" content="telephone=no">
+  <meta name="google-adsense-account" content="ca-pub-2796841497159367">
 
   <?php
     // Site-wide Organization JSON-LD on every public page. Per-page
