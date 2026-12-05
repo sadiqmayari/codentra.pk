@@ -48,5 +48,5 @@
 <p>
   CodesApp includes team attendance: per-person shifts with grace periods, fixed, relaxed or flexible timing, check-in from
   the app with an optional office-network lock, leave and correction requests with approvals, a daily team board and payroll
-  that uses the same data. <a href="/codesapp">See CodesApp</a> and <a href="/guides/payroll-basics-small-business">payroll basics</a>.
+  that uses the same data. <a href="/codesapp">See CodesApp</a> and <a href="/guides/sales-agent-commissions-targets">commissions and targets</a>.
 </p>
