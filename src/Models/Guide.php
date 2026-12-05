@@ -13,6 +13,34 @@ class Guide
 {
     private const GUIDES = [
         [
+            'slug'    => 'mnp-vs-tcs-nationwide-delivery',
+            'title'   => 'M&P vs TCS for nationwide delivery: what online stores should know',
+            'excerpt' => 'Two long-established national couriers compared on city booking, failed-delivery decisions and COD statements.',
+            'date'    => '2026-12-23',
+            'topic'   => 'Shipping',
+        ],
+        [
+            'slug'    => 'courier-tracking-statuses-decoded',
+            'title'   => 'Courier tracking statuses decoded: what TCS, Leopards, PostEx, M&P and Trax mean',
+            'excerpt' => 'Hold for advice, delivery under review, returned to origin — which statuses need you today and which just mean progress.',
+            'date'    => '2026-12-26',
+            'topic'   => 'Shipping',
+        ],
+        [
+            'slug'    => 'courier-aggregators-pakistan',
+            'title'   => 'Courier aggregators in Pakistan: one account, many couriers',
+            'excerpt' => 'How aggregators like Rocket work, what you gain and give up, and when booking couriers directly makes more sense.',
+            'date'    => '2026-12-30',
+            'topic'   => 'Shipping',
+        ],
+        [
+            'slug'    => 'dex-daraz-express-for-sellers',
+            'title'   => 'Shipping with DEX (Daraz Express) from your own online store',
+            'excerpt' => 'How DEX works for stores outside the Daraz marketplace: linking, booking, ready-to-ship, labels and failed deliveries.',
+            'date'    => '2027-01-02',
+            'topic'   => 'Shipping',
+        ],
+        [
             'slug'    => 'couriers-in-pakistan-compared',
             'title'   => 'Courier companies in Pakistan compared for online stores (2026)',
             'excerpt' => 'TCS, Leopards, PostEx, Trax, M&P, Rocket, RapidXpk and DEX side by side: booking, tracking updates, failed attempts and COD statements.',

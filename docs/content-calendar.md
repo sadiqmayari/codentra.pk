@@ -32,15 +32,15 @@ finished parcels per courier.
 | 2026-12-12 (Fri) | cod-vs-prepaid-advance-payments | Payments |
 | 2026-12-16 (Tue) | whatsapp-broadcast-rules | WhatsApp |
 | 2026-12-19 (Fri) | handling-repeat-refusals-fairly | Operations |
+| 2026-12-23 (Tue) | mnp-vs-tcs-nationwide-delivery | Shipping |
+| 2026-12-26 (Fri) | courier-tracking-statuses-decoded | Shipping |
+| 2026-12-30 (Tue) | courier-aggregators-pakistan | Shipping |
+| 2027-01-02 (Fri) | dex-daraz-express-for-sellers | Shipping |
 
-## To write (weeks 3–12)
+## To write
 
 | Date | Working title | Target search |
 |---|---|---|
-| 2026-12-23 (Tue) | M&P vs TCS for nationwide delivery | m&p vs tcs |
-| 2026-12-26 (Fri) | Courier tracking statuses decoded: TCS, Leopards, PostEx, Trax | tcs tracking status meaning |
-| 2026-12-30 (Tue) | Rocket and courier aggregators: one account, many couriers | courier aggregator pakistan |
-| 2027-01-02 (Fri) | Sending parcels with DEX (Daraz Express) outside Daraz | daraz express for sellers |
 | 2027-01-06 (Tue) | Shopify order tags that keep a team organised | shopify order tags |
 | 2027-01-09 (Fri) | WhatsApp click-to-chat ads: measuring the orders they bring | click to whatsapp ads pakistan |
 | 2027-01-13 (Tue) | Running a WhatsApp inbox with a team | whatsapp team inbox |
