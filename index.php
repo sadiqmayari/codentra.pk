@@ -160,6 +160,7 @@ $router->post('/admin/settings',
 
 // ── Public: dynamic sitemap (Phase 10) ─────────────────────────────────────
 $router->get('/sitemap.xml', [\Controllers\SitemapController::class, 'index']);
+$router->get('/llms.txt',    [\Controllers\LlmsController::class,    'index']);
 
 $router->fallback([\Controllers\ErrorController::class, 'notFound']);
 
