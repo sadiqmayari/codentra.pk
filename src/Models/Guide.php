@@ -7,10 +7,67 @@ namespace Models;
  * Guides — evergreen, file-based articles (no database). Each guide's body
  * lives in views/pages/guides/articles/<slug>.php. Add a guide = add an entry
  * here + its body file; the sitemap and /guides index pick it up.
+ * A future 'date' schedules it (see isLive). Calendar: docs/content-calendar.md.
  */
 class Guide
 {
     private const GUIDES = [
+        [
+            'slug'    => 'couriers-in-pakistan-compared',
+            'title'   => 'Courier companies in Pakistan compared for online stores (2026)',
+            'excerpt' => 'TCS, Leopards, PostEx, Trax, M&P, Rocket, RapidXpk and DEX side by side: booking, tracking updates, failed attempts and COD statements.',
+            'date'    => '2026-12-06',
+            'topic'   => 'Shipping',
+        ],
+        [
+            'slug'    => 'tcs-vs-leopards-for-online-stores',
+            'title'   => 'TCS vs Leopards for online stores: which fits your business?',
+            'excerpt' => 'Coverage, cash-on-delivery limits, tracking, failed attempts and COD statements compared — and when using both makes sense.',
+            'date'    => '2026-12-06',
+            'topic'   => 'Shipping',
+        ],
+        [
+            'slug'    => 'postex-vs-trax-for-cod-sellers',
+            'title'   => 'PostEx vs Trax for cash-on-delivery sellers',
+            'excerpt' => 'Two e-commerce couriers compared on dispatch, exchanges, failed deliveries and statements, with a fair way to test both.',
+            'date'    => '2026-12-06',
+            'topic'   => 'Shipping',
+        ],
+        [
+            'slug'    => 'measure-courier-performance-scorecard',
+            'title'   => 'How to measure courier performance: a fair scorecard from your own parcels',
+            'excerpt' => 'Delivery rate, days to deliver, cost per delivered parcel and cash speed — worked out per city without misleading yourself.',
+            'date'    => '2026-12-06',
+            'topic'   => 'Shipping',
+        ],
+        [
+            'slug'    => 'courier-load-sheets-explained',
+            'title'   => 'Courier load sheets explained: handing parcels over without losing any',
+            'excerpt' => 'What a load sheet should show, a dispatch routine that works, and the common problems that make parcels go missing.',
+            'date'    => '2026-12-09',
+            'topic'   => 'Shipping',
+        ],
+        [
+            'slug'    => 'cod-vs-prepaid-advance-payments',
+            'title'   => 'Cash on delivery, partial advance or prepaid: getting paid with fewer returns',
+            'excerpt' => 'How a small advance cuts refusals without losing sales, ways to encourage prepaid, and when to require it.',
+            'date'    => '2026-12-12',
+            'topic'   => 'E-commerce operations',
+        ],
+        [
+            'slug'    => 'whatsapp-broadcast-rules',
+            'title'   => 'WhatsApp broadcasts that sell without getting your number restricted',
+            'excerpt' => 'Templates, consent, opt-outs and quality rating — plus how to write and target broadcasts customers actually want.',
+            'date'    => '2026-12-16',
+            'topic'   => 'WhatsApp commerce',
+        ],
+        [
+            'slug'    => 'handling-repeat-refusals-fairly',
+            'title'   => 'Handling customers who keep refusing COD parcels — fairly',
+            'excerpt' => 'Tell real refusals from courier and address problems, apply a simple three-step policy, and spot repeat refusers before you ship.',
+            'date'    => '2026-12-19',
+            'topic'   => 'E-commerce operations',
+        ],
         [
             'slug'    => 'how-to-track-a-parcel-in-pakistan',
             'title'   => 'How to track a parcel in Pakistan — and what each status really means',
@@ -128,7 +185,7 @@ class Guide
     /** @return array<int, array<string,string>> newest first */
     public static function all(): array
     {
-        $list = self::GUIDES;
+        $list = array_values(array_filter(self::GUIDES, [self::class, 'isLive']));
         usort($list, fn($a, $b) => strcmp($b['date'], $a['date']));
         return $list;
     }
@@ -136,9 +193,21 @@ class Guide
     public static function find(string $slug): ?array
     {
         foreach (self::GUIDES as $g) {
-            if ($g['slug'] === $slug) return $g;
+            if ($g['slug'] === $slug) return self::isLive($g) ? $g : null;
         }
         return null;
+    }
+
+    /**
+     * Scheduled publishing: a guide whose date is in the future (Pakistan
+     * time) stays hidden — off the index, sitemap, llms.txt, and 404 on its
+     * own URL — until that day. So guides can be written ahead and go live
+     * on their own without a deploy.
+     */
+    public static function isLive(array $g): bool
+    {
+        $today = (new \DateTimeImmutable('now', new \DateTimeZone('Asia/Karachi')))->format('Y-m-d');
+        return $g['date'] <= $today;
     }
 
     public static function bodyPath(string $slug): string

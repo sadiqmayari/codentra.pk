@@ -1125,6 +1125,12 @@ body:not(.is-home) .site-header {
   font-style: italic;
 }
 .prose strong { color: var(--clr-text); font-weight: 500; }
+.prose .table-wrap { overflow-x: auto; margin: 1.25rem 0 1.75rem; -webkit-overflow-scrolling: touch; }
+.prose table { width: 100%; border-collapse: collapse; font-size: .92em; min-width: 560px; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: .6rem .75rem; border-bottom: 1px solid var(--clr-border); }
+.prose thead th { color: var(--clr-text); font-weight: 600; border-bottom-width: 2px; white-space: nowrap; }
+.prose tbody th { color: var(--clr-text); font-weight: 500; white-space: nowrap; }
+.prose .note { font-size: .9em; opacity: .85; }
 
 /* ── Contact page ───────────────────────────────────────────────────────── */
 .contact__grid {
