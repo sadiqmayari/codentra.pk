@@ -37,7 +37,7 @@
       <ul>
         <li><strong>Information you give us</strong> — name, email, phone, company, and message content when you fill out the contact form.</li>
         <li><strong>Technical information</strong> — IP address, browser user-agent, and basic request metadata, used for security (rate-limiting and abuse prevention) and aggregate analytics.</li>
-        <li><strong>Cookies</strong> — a single PHP session cookie used for CSRF protection. We don't use third-party tracking cookies.</li>
+        <li><strong>Cookies</strong> — a PHP session cookie used for CSRF protection, plus the advertising cookies described in &quot;Cookies and advertising&quot; below.</li>
       </ul>
 
       <h2>3. How we use your information</h2>
@@ -60,9 +60,28 @@
       </p>
       <ul>
         <li>Hosting and infrastructure providers (e.g., Hostinger) under contract.</li>
+        <li>Google, as our advertising partner, through the cookies described below.</li>
         <li>Email delivery providers when sending notifications.</li>
         <li>Authorities when required by law.</li>
       </ul>
+
+      <h2>Cookies and advertising</h2>
+      <p>
+        Some pages on codentra.pk and its sub-domains — including our public parcel tracking pages at
+        <a href="https://track.codentra.pk">track.codentra.pk</a> — show advertising served by
+        <strong>Google AdSense</strong>.
+      </p>
+      <ul>
+        <li>Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites.</li>
+        <li>Google's use of advertising cookies enables it and its partners to serve ads to our users based on their visit to our sites and/or other sites on the Internet.</li>
+        <li>You may opt out of personalised advertising by visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a>. You can also opt out of some third-party vendors' use of cookies for personalised advertising at <a href="https://www.aboutads.info/choices" target="_blank" rel="noopener">www.aboutads.info</a>.</li>
+        <li>Learn more about <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses information from sites that use its services</a>.</li>
+        <li>We never pass your name, phone number, address or order details to advertisers.</li>
+      </ul>
+      <p>
+        Visitors in the European Economic Area, the UK and Switzerland are asked for consent before
+        personalised ads are shown, through Google's certified consent message.
+      </p>
 
       <h2>6. Data retention</h2>
       <p>

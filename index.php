@@ -76,6 +76,8 @@ $router->get('/codesapp',    [\Controllers\CodesAppController::class, 'index']);
 $router->get('/about',       [\Controllers\AboutController::class,    'index']);
 $router->get('/blog',        [\Controllers\BlogController::class,     'index']);
 $router->get('/blog/{slug}', [\Controllers\BlogController::class,     'single']);
+$router->get('/guides',        [\Controllers\GuidesController::class,   'index']);
+$router->get('/guides/{slug}', [\Controllers\GuidesController::class,   'single']);
 $router->get('/contact',         [\Controllers\ContactController::class, 'index']);
 $router->post('/contact',        [\Controllers\LeadController::class,    'submit']);
 $router->get('/contact/thanks',  [\Controllers\LeadController::class,    'thanks']);

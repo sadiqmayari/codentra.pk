@@ -40,6 +40,7 @@ class SitemapController extends \Core\Controller
             ['/codesapp',  'codesapp.php',       '0.9', 'monthly'],
             ['/about',     'about.php',          '0.8', 'monthly'],
             ['/blog',      'blog/index.php',     '0.8', 'daily'],
+            ['/guides',    'guides/index.php',   '0.8', 'monthly'],
             ['/contact',   'contact.php',        '0.7', 'monthly'],
             ['/privacy',   'privacy.php',        '0.3', 'yearly'],
             ['/terms',     'terms.php',          '0.3', 'yearly'],
@@ -55,6 +56,11 @@ class SitemapController extends \Core\Controller
                 $changefreq,
                 $priority
             );
+        }
+
+        // Guides — file-based.
+        foreach (\Models\Guide::all() as $g) {
+            $urls[] = $this->urlEntry($base . '/guides/' . $g['slug'], $g['date'], 'monthly', '0.7');
         }
 
         // Blog posts — published, not soft-deleted.

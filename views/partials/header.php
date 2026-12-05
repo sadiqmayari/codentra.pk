@@ -6,6 +6,7 @@ $navLinks = [
   ['href' => '/codesapp', 'label' => 'CodesApp'],
   ['href' => '/about',    'label' => 'About'],
   ['href' => '/blog',     'label' => 'Blog'],
+  ['href' => '/guides',   'label' => 'Guides'],
   ['href' => '/contact',  'label' => 'Contact'],
 ];
 $isActive = fn(string $href): bool =>

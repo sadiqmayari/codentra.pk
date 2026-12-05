@@ -16,7 +16,7 @@ class LegalController extends \Core\Controller
             ['Privacy', '/privacy'],
         ]));
 
-        $this->render('privacy', ['lastUpdated' => '2026-05-09']);
+        $this->render('privacy', ['lastUpdated' => '2026-12-06']);
     }
 
     public function terms(): void
