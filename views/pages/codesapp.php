@@ -98,6 +98,18 @@ $limitLine = function ($n, string $one, string $many): string {
   </div>
 </section>
 
+<section class="section" id="partners" aria-labelledby="codesapp-partners-title">
+  <div class="container">
+    <div class="glass codesapp-card codesapp-demo" data-reveal>
+      <div>
+        <h2 id="codesapp-partners-title" class="section__title">Run an agency? Become a CodesApp partner.</h2>
+        <p>Bring your clients to CodesApp with your own signup link, manage all of them from one partner portal, and earn a commission on every invoice they pay. Your clients pay CodesApp directly, so you never handle their billing.</p>
+      </div>
+      <a class="btn btn--primary" href="<?= $h(CodesApp::partnerUrl('codesapp-page')) ?>">Apply to become a partner</a>
+    </div>
+  </div>
+</section>
+
 <section class="section" aria-labelledby="codesapp-demo-title">
   <div class="container">
     <div class="glass codesapp-card codesapp-demo" data-reveal>

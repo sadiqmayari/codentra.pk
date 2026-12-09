@@ -24,6 +24,12 @@ final class CodesApp
         return rtrim($_ENV['CODESAPP_URL'] ?? 'https://apps.codentra.pk', '/');
     }
 
+    /** Agency partner program application page. */
+    public static function partnerUrl(string $medium = 'site'): string
+    {
+        return self::baseUrl() . '/partner/apply?' . http_build_query(['utm_source' => 'codentra.pk', 'utm_medium' => $medium]);
+    }
+
     /** Signup link that carries the chosen plan + where the visitor came from. */
     public static function registerUrl(?int $planId = null, string $medium = 'site'): string
     {
