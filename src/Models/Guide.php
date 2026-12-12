@@ -582,6 +582,22 @@ class Guide
         return $list;
     }
 
+    /**
+     * Every guide, live AND scheduled, for the admin list. Each row gains
+     * 'live' (bool) and 'hasBody' (the article file exists). Sorted by date,
+     * soonest scheduled first, then the newest live ones.
+     * @return array<int, array<string,mixed>>
+     */
+    public static function allForAdmin(): array
+    {
+        $list = array_map(fn($g) => $g + [
+            'live'    => self::isLive($g),
+            'hasBody' => is_file(self::bodyPath($g['slug'])),
+        ], self::GUIDES);
+        usort($list, fn($a, $b) => strcmp($a['date'], $b['date']));
+        return $list;
+    }
+
     public static function find(string $slug): ?array
     {
         foreach (self::GUIDES as $g) {

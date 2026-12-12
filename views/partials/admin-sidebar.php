@@ -4,6 +4,7 @@ $navLinks = [
   ['href' => '/admin/dashboard', 'label' => 'Dashboard', 'icon' => 'grid'],
   ['href' => '/admin/leads',     'label' => 'Leads',     'icon' => 'inbox'],
   ['href' => '/admin/posts',     'label' => 'Blog Posts','icon' => 'document'],
+  ['href' => '/admin/guides',    'label' => 'Guides',    'icon' => 'document'],
   ['href' => '/admin/settings',  'label' => 'Settings',  'icon' => 'cog'],
 ];
 $icons = [

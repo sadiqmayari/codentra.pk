@@ -122,6 +122,12 @@ $router->post('/admin/leads/{id}/delete',
     [\Middleware\AuthMiddleware::class]
 );
 
+// ── Admin: Guides (read-only list of the file-based guides) ────────────────
+$router->get('/admin/guides',
+    [\Controllers\Admin\GuidesController::class, 'index'],
+    [\Middleware\AuthMiddleware::class]
+);
+
 // ── Admin: Blog Posts (Phase 9) — all behind AuthMiddleware ────────────────
 $router->get('/admin/posts',
     [\Controllers\Admin\PostsController::class, 'index'],
